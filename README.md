@@ -1,5 +1,7 @@
-# Skiplanner Flachau
+# Skiwi – skiplanner Flachau
 
+
+App-icoon: `app/icons/icon.svg` (een kiwischijf met spiegelende skibril die op ski's een steile berg afcarvet, nachtblauwe hemel); PNG-versies voor iPhone (180), Android (192, 512) en browser (32).
 App voor 8 vrienden, skireis Snow Space Salzburg (23–30 januari 2027), hotel Waidmannsheil (Flachau, starjet 1).
 
 ## Mappen
@@ -61,6 +63,13 @@ Zauchensee–Flachauwinkl (start dalstation Highliner I) en Obertauern (start Ze
 ## Locatie delen alleen in het skigebied
 - Je positie gaat alleen naar de groep binnen Snow Space Salzburg (met het hotel), Zauchensee–Flachauwinkl en Obertauern, met ±2 km marge (`SKI_ZONES` in `app/js/group.js`).
 - Verlaat je het gebied, dan verdwijnt je positie meteen bij de anderen. Kom je terug, dan deelt de app weer, als *Mijn positie delen* aan staat.
+
+## Skipassen (tab Groep)
+- **Skipas toevoegen**: neem een foto van de achterkant van de pas. De app leest het kaartnummer (23 cijfers bij Ski amadé) uit de foto, op de gsm zelf, zonder internet. Controleer het nummer en bewaar.
+- Per pas: van wie, kaartnummer, soort pas en geldigheid, plus de foto (tik erop om ze groot te tonen, bv. aan de kassa).
+- **Skiline** kopieert het nummer en opent skiline.cc. Daar plak je het nummer om liftritten, hoogtemeters en skidagen te zien. Skiline heeft geen openbare koppeling, dus de app kan die cijfers niet zelf ophalen.
+- Alles staat alleen op dit toestel (`passes` in localStorage), niet in Firebase.
+- De tekstherkenning staat in `app/vendor/tesseract/` (tesseract.js, Apache 2.0, ±7 MB). Ze wordt pas geladen bij de eerste foto.
 
 ## SOS en hotel
 - Tab **SOS**: noodnummers per soort probleem (ongeval, politie en brandweer, dokter, schade en verlies), elk met een knop om meteen te bellen.

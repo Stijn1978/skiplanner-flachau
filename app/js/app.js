@@ -4,6 +4,7 @@ import { Group, COLORS, INTERVAL } from './group.js';
 import { Sync } from './sync.js';
 import { Tracker, emptyDay, summary } from './stats.js';
 import { fetchWeather, daySummary, days, wxLabel } from './weather.js';
+import * as pass from './skipass.js';
 
 const $ = s => document.querySelector(s);
 const DIFF = { easy: 'blauw', novice: 'blauw', intermediate: 'rood', advanced: 'zwart', freeride: 'skiroute' };
@@ -195,7 +196,7 @@ async function boot() {
   group = new Group({ me: S.me, sync: sync.configured ? sync : null, onChange: renderGroup, onFix: onFix });
   await setArea('main');
   restoreForm();
-  fillDest(); initSkiTo(); initDrinks(); initStats(); initRooms(); initTabs(); initAreas(); initPlan(); initGroup(); initHuts(); renderTeam(); renderProgress();
+  fillDest(); initSkiTo(); renderPasses(); initDrinks(); initStats(); initRooms(); initTabs(); initAreas(); initPlan(); initGroup(); initHuts(); renderTeam(); renderProgress();
   restorePlan(); subscribeHuts(); checkBadges();
   if (store.get('sharing', false)) group.setSharing(true);
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.endsWith('claude.ai')) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -576,7 +577,7 @@ function routeGpx() {
   for (const [i, h] of planStops()) wpt += pt('wpt', planSteps[Math.max(i, 0)].b, `<name>${xmlEsc(h.n)}</name><sym>Restaurant</sym>`);
   const title = `Skiroute ${today()} – ${net.name || 'Snow Space Salzburg'}`;
   return `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="Skiplanner Flachau" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx version="1.1" creator="Skiwi" xmlns="http://www.topografix.com/GPX/1/1">
 <metadata><name>${xmlEsc(title)}</name></metadata>
 ${wpt}
 <trk><name>${xmlEsc(title)}</name><trkseg>${trk}</trkseg></trk>
@@ -783,13 +784,18 @@ const DRINKS = [
   ['Schnaps & shots', [['willy', 'Williams', 'perenschnaps'], ['schnaps', 'Obstler', 'fruitschnaps'], ['zirbe', 'Zirbe', 'dennenappelschnaps'], ['marille', 'Marille', 'abrikozenschnaps'],
             ['jager', 'Jägermeister', 'shot'], ['vodkarb', 'Vodka Red Bull', '']]],
   ['Warm', [['jagatee', 'Jagatee', 'thee met rum en schnaps'], ['bombardino', 'Bombardino', 'eierlikeur, rum, slagroom'], ['gluh', 'Glühwein', ''], ['punsch', 'Kinderpunsch', 'zonder alcohol'],
-            ['kaffee', 'Kaffee', 'Verlängerter'], ['cappu', 'Cappuccino', ''], ['espresso', 'Espresso', ''], ['latte', 'Latte macchiato', ''], ['kakao', 'Heiße Schokolade', ''], ['tee', 'Tee', '']]],
+            ['kaffee', 'Kaffee', 'Verlängerter'], ['cappu', 'Cappuccino', ''], ['espresso', 'Espresso', ''], ['latte', 'Latte macchiato', ''], ['kakao', 'Heiße Schokolade', 'chocomelk'], ['kakaorum', 'Heiße Schokolade mit Rum', 'chocomelk met rum'], ['tee', 'Tee', '']]],
   ['Frisdrank & water', [['cola', 'Cola', ''], ['colaZ', 'Cola Zero', ''], ['sprite', 'Sprite', ''], ['fanta', 'Fanta', ''], ['almdudler', 'Almdudler', 'Oostenrijkse kruidenlimonade'],
             ['apfelg', 'Apfelsaft gespritzt', 'appelsap met bruiswater'], ['icetea', 'Eistee', ''], ['redbull', 'Red Bull', ''], ['wasserP', 'Mineral prickelnd', 'bruiswater'], ['wasserS', 'Wasser still', '']]],
   ['Wijn & cocktails', [['weiss', 'Achterl Weiß', 'glas witte wijn'], ['rot', 'Achterl Rot', 'glas rode wijn'], ['spritzer', 'Weißer Spritzer', 'witte wijn met bruiswater'], ['hugo', 'Hugo', 'vlierbloesem, prosecco'],
             ['aperol', 'Aperol Spritz', ''], ['prosecco', 'Prosecco', '']]],
 ];
 const DRINK = Object.fromEntries(DRINKS.flatMap(([, l]) => l.map(d => [d[0], d])));
+// zelf ingevulde drankjes: sleutel 'x_' + naam (veilig gemaakt voor Firebase, waar . # $ / [ ] niet mogen)
+const xKey = name => 'x_' + encodeURIComponent(name).replace(/\./g, '%2E').replace(/[#$\[\]]/g, '');
+const xName = id => { try { return decodeURIComponent(id.slice(2)); } catch { return id.slice(2); } };
+const dname = id => DRINK[id]?.[1] ?? (id.startsWith('x_') ? xName(id) : null);
+let myCustom = store.get('customDrinks', []);   // eerder zelf ingevulde drankjes (blijven staan na een nieuwe ronde)
 // Eén persoon kan voor iedereen invullen. Sleutel per persoon: 'm3' = lid 3 van de ledenlijst, anders een toestel-id of 'g…' (gast).
 let orders = store.get('orders', {});  // { sleutel: { n, c, items: { drank: aantal } } }
 const meKey = () => S.me.member != null ? 'm' + S.me.member : S.me.id;
@@ -829,31 +835,43 @@ function renderDrinks() {
   // totaal per drank (voor de ober) en wie wat wil
   const tot = {}, who = {};
   for (const [key, o] of Object.entries(orders)) for (const [id, n] of Object.entries(o.items || {})) {
-    if (!DRINK[id] || !n) continue;
+    if (!dname(id) || !n) continue;
     tot[id] = (tot[id] || 0) + n; (who[id] ??= []).push({ ...o, k: n, key });
   }
-  const ids = DRINKS.flatMap(([, l]) => l.map(d => d[0])).filter(id => tot[id]);
+  const customIds = [...new Set([...myCustom.map(xKey), ...Object.keys(tot).filter(id => id.startsWith('x_'))])];
+  const ids = [...DRINKS.flatMap(([, l]) => l.map(d => d[0])), ...customIds].filter(id => tot[id]);
   const count = ids.reduce((a, id) => a + tot[id], 0), nPeople = Object.keys(orders).length;
   const cnt = key => Object.values(orders[key]?.items || {}).reduce((a, b) => a + b, 0);
   box.innerHTML = `<h2>Dorst! 🍻</h2>
     ${count ? `<p class="hint">${count} drankje${count > 1 ? 's' : ''} voor ${nPeople} ${nPeople > 1 ? 'personen' : 'persoon'}. Lees voor aan de ober:</p>
-      <ol class="olist">${ids.map(id => `<li><b>${tot[id]}×</b> ${esc(DRINK[id][1])}${whoIcons(who[id])}</li>`).join('')}</ol>
-      <p class="hint">${Object.values(orders).map(o => `<b>${esc(o.n)}</b>: ${Object.entries(o.items || {}).filter(([id]) => DRINK[id]).map(([id, n]) => (n > 1 ? n + '× ' : '') + esc(DRINK[id][1])).join(', ')}`).join('<br>')}</p>
+      <ol class="olist">${ids.map(id => `<li><b>${tot[id]}×</b> ${esc(dname(id))}${whoIcons(who[id])}</li>`).join('')}</ol>
+      <p class="hint">${Object.values(orders).map(o => `<b>${esc(o.n)}</b>: ${Object.entries(o.items || {}).filter(([id]) => dname(id)).map(([id, n]) => (n > 1 ? n + '× ' : '') + esc(dname(id))).join(', ')}`).join('<br>')}</p>
       <div class="btns"><button id="newround">Geleverd: nieuwe ronde</button></div>`
     : `<p class="hint">Nog niets gekozen. Kies hieronder voor wie je invult en tik op <b>+</b> (meer dan één mag). Eén gsm kan zo de hele ronde invullen.</p>`}
     ${store.get('team', null) && S.me.member == null ? '<p class="warn">Je hebt nog niet gekozen wie je bent. Ga naar <a href="#group">Groep</a> en tik bij je naam op <b>Dit ben ik</b>: dan komen je drankjes automatisch op jouw naam.</p>' : ''}
     ${sync.configured ? '' : '<p class="hint">Nog niet gekoppeld (Firebase): de bestelling staat alleen op deze gsm.</p>'}`;
-  const sl = $('.forlist')?.scrollLeft || 0;     // horizontale positie van de namenrij bewaren
-  $('#drinklist').innerHTML = `<div class="forbar card"><span class="flabel">Invullen voor</span><div class="forlist">${people.map(p => `<button type="button" class="forp${p.key === forKey ? ' on' : ''}" data-for="${esc(p.key)}" aria-pressed="${p.key === forKey}"><svg viewBox="-12 -12 24 24" aria-hidden="true">${personIcon(p.c || '#888')}</svg>${esc(p.n)}${p.key === meKey() ? ' (jij)' : ''}${cnt(p.key) ? `<em>${cnt(p.key)}</em>` : ''}</button>`).join('')}<button type="button" class="forp" id="addguest">+ iemand</button></div></div>` +
+  // iedereen tegelijk zichtbaar: raster van 4 breed (8 leden = 2 rijen), geen scrollen
+  $('#drinklist').innerHTML = `<div class="forbar card"><div class="forhead"><span class="flabel">Invullen voor</span><button type="button" class="link" id="addguest">+ iemand</button></div><div class="forlist">${people.map(p => `<button type="button" class="forp${p.key === forKey ? ' on' : ''}${p.key === meKey() ? ' me' : ''}" data-for="${esc(p.key)}" aria-pressed="${p.key === forKey}" aria-label="${esc(p.n)}${p.key === meKey() ? ' (jij)' : ''}"><svg viewBox="-12 -12 24 24" aria-hidden="true">${personIcon(p.c || '#888')}</svg><span>${p.key === meKey() ? 'Ik' : esc(p.n)}</span>${cnt(p.key) ? `<em>${cnt(p.key)}</em>` : ''}</button>`).join('')}</div></div>` +
+    `<div class="card"><h2>Zelf invullen</h2><form class="ownform" id="ownform"><input id="owndrink" maxlength="40" placeholder="bv. Chocomelk met slagroom" autocomplete="off" enterkeyhint="done"><button type="submit" class="primary">Voeg toe</button></form>
+      ${customIds.length ? customIds.map(id => { const name = xName(id), n = curItems[id] || 0, others = (who[id] || []).filter(p => p.key !== forKey);
+        return `<div class="drink${n ? ' on' : ''}"><div><b>${esc(name)}</b><small>zelf ingevuld${others.length ? whoIcons(others) : ''}</small></div>
+        <div class="qty">${n ? `<button data-d="${esc(id)}" data-x="-1" aria-label="${esc(name)} minder voor ${esc(cur.n)}">−</button><output>${n}</output>` : ''}<button data-d="${esc(id)}" data-x="1" class="plus" aria-label="${esc(name)} erbij voor ${esc(cur.n)}">+</button></div></div>`; }).join('')
+      : '<p class="hint">Staat je drankje er niet tussen? Typ het hier. Het komt bij de persoon die bovenaan gekozen is.</p>'}</div>` +
     DRINKS.map(([cat, list]) => `<div class="card"><h2>${esc(cat)}</h2>${list.map(([id, name, sub]) => {
     const n = curItems[id] || 0, others = (who[id] || []).filter(p => p.key !== forKey);
     return `<div class="drink${n ? ' on' : ''}"><div><b>${esc(name)}</b><small>${esc(sub)}${others.length ? whoIcons(others) : ''}</small></div>
       <div class="qty">${n ? `<button data-d="${id}" data-x="-1" aria-label="${esc(name)} minder voor ${esc(cur.n)}">−</button><output>${n}</output>` : ''}<button data-d="${id}" data-x="1" class="plus" aria-label="${esc(name)} erbij voor ${esc(cur.n)}">+</button></div></div>`;
   }).join('')}</div>`).join('');
-  const fl = $('.forlist'), on = fl.querySelector('.on'); fl.scrollLeft = sl;
-  if (on && (on.offsetLeft < fl.scrollLeft || on.offsetLeft + on.offsetWidth > fl.scrollLeft + fl.clientWidth)) fl.scrollLeft = on.offsetLeft - 12;
   $('#drinklist').querySelectorAll('[data-d]').forEach(b => b.onclick = () => changeOrder(forKey, b.dataset.d, +b.dataset.x));
   $('#drinklist').querySelectorAll('[data-for]').forEach(b => b.onclick = () => { forKey = b.dataset.for; renderDrinks(); });
+  $('#ownform').onsubmit = e => {
+    e.preventDefault();
+    const name = $('#owndrink').value.trim().replace(/\s+/g, ' ').slice(0, 40); if (!name) return;
+    const known = Object.values(DRINK).find(d => d[1].toLowerCase() === name.toLowerCase());
+    if (!known && !myCustom.some(x => x.toLowerCase() === name.toLowerCase())) { myCustom = [name, ...myCustom].slice(0, 12); store.set('customDrinks', myCustom); }
+    changeOrder(forKey, known ? known[0] : xKey(name), 1);
+    toast(`${name} voor ${cur.n}`);
+  };
   $('#addguest').onclick = () => {
     const n = (prompt('Naam?') || '').trim().slice(0, 16); if (!n) return;
     const key = 'g' + Date.now().toString(36);
@@ -1143,3 +1161,108 @@ function renderProgress() {
 
 boot().catch(e => { $('#status').textContent = 'Fout bij laden: ' + e.message; console.error(e); });
 window.__ski = { get steps() { return planSteps; }, get P() { return P; }, rec: r => recordFix(r) };   // voor tests
+
+// ---------- skipassen: foto, nummer (OCR op de gsm) en Skiline ----------
+// Alleen op dit toestel bewaard (store 'passes'); er gaat niets naar Firebase.
+const SKILINE = 'https://www.skiline.cc/';
+let passes = store.get('passes', []), passEdit = null;
+function savePasses() {
+  try { store.set('passes', passes); return true; }
+  catch { toast('Geheugen vol: verwijder een oude skipas of foto'); return false; }
+}
+function passOwners() {
+  const team = store.get('team', null);
+  return team ? team.members.map((m, i) => ({ key: 'm' + i, n: m.first + ' ' + m.last })) : [{ key: 'me', n: S.me.name || 'Ik' }];
+}
+const passOwnerName = p => passOwners().find(o => o.key === p.owner)?.n || p.ownerName || 'Skipas';
+const fmtDay = d => d ? new Date(d + 'T12:00').toLocaleDateString('nl-BE', { day: 'numeric', month: 'short' }) : '';
+function renderPasses() {
+  const el = $('#passes'); if (!el) return;
+  if (passEdit) return renderPassEdit(el);
+  const mine = S.me.member != null ? 'm' + S.me.member : 'me';
+  const list = [...passes].sort((a, b) => (b.owner === mine) - (a.owner === mine));
+  el.innerHTML = `<h2>Skipassen</h2>
+    ${list.length ? list.map(p => `<div class="pass">
+      <button type="button" class="pthumb" data-pview="${p.id}" aria-label="Foto van de skipas tonen">${p.photo ? `<img src="${p.photo}" alt="">` : '🎫'}</button>
+      <div class="pinfo"><b>${esc(passOwnerName(p))}${p.owner === mine ? ' (jij)' : ''}</b><span class="pnr">${esc(pass.fmtNumber(p.nr || '–'))}</span>
+        <small>${[p.type, p.from || p.to ? `geldig ${fmtDay(p.from)}${p.to ? ' – ' + fmtDay(p.to) : ''}` : ''].filter(Boolean).map(esc).join(' · ')}</small>
+        <div class="pbtns"><button type="button" class="skiline" data-pline="${p.id}" ${p.nr ? '' : 'disabled'}>Skiline</button><button type="button" data-pcopy="${p.id}" ${p.nr ? '' : 'disabled'}>Kopieer</button><button type="button" data-pedit="${p.id}">Wijzig</button></div></div></div>`).join('')
+    : '<p class="hint">Neem een foto van de achterkant van je skipas. De app leest het kaartnummer en bewaart pas en foto op deze gsm. Met <b>Skiline</b> zie je daarna je liften, hoogtemeters en skidagen.</p>'}
+    <label class="btnfile primary"><input type="file" id="passfile" accept="image/*" capture="environment">📷 Skipas toevoegen</label>
+    <p class="hint">Alleen op deze gsm bewaard, niet gedeeld met de groep.</p>`;
+  $('#passfile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) startPass(f); };
+  el.querySelectorAll('[data-pview]').forEach(b => b.onclick = () => viewPass(passes.find(p => p.id === b.dataset.pview)));
+  el.querySelectorAll('[data-pline]').forEach(b => b.onclick = () => openSkiline(passes.find(p => p.id === b.dataset.pline)));
+  el.querySelectorAll('[data-pcopy]').forEach(b => b.onclick = () => copyNr(passes.find(p => p.id === b.dataset.pcopy)));
+  el.querySelectorAll('[data-pedit]').forEach(b => b.onclick = () => { passEdit = { ...passes.find(p => p.id === b.dataset.pedit) }; renderPasses(); });
+}
+async function copyNr(p) {
+  try { await navigator.clipboard.writeText(p.nr); toast('Nummer gekopieerd'); return true; }
+  catch { toast('Kopiëren lukte niet: ' + p.nr); return false; }
+}
+// Skiline openen; het nummer staat al op het klembord, zodat je het daar meteen kunt plakken
+async function openSkiline(p) {
+  const w = window.open(SKILINE, '_blank', 'noopener');
+  await copyNr(p);
+  toast('Nummer gekopieerd: plak het in Skiline bij "Skipas toevoegen"');
+  if (!w) location.href = SKILINE;
+}
+function viewPass(p) {
+  const v = $('#viewer');
+  v.innerHTML = `<div class="vbox"><h3>${esc(passOwnerName(p))}</h3>${p.photo ? `<img src="${p.photo}" alt="Foto van de skipas">` : ''}<p class="pnr big">${esc(pass.fmtNumber(p.nr || ''))}</p><button type="button" id="vclose" class="primary">Sluiten</button></div>`;
+  v.hidden = false; v.onclick = e => { if (e.target === v || e.target.id === 'vclose') v.hidden = true; };
+}
+async function startPass(file) {
+  let img;
+  try { img = await pass.loadImage(file); } catch (e) { toast(e.message); return; }
+  const mine = S.me.member != null ? 'm' + S.me.member : 'me';
+  passEdit = { id: 'p' + Date.now().toString(36), owner: passes.some(p => p.owner === mine) ? '' : mine, nr: '', type: 'Ski amadé', from: '', to: '',
+    photo: pass.photoData(img), reading: 'Nummer lezen…', isNew: true };
+  renderPasses();
+  try {
+    const { found } = await pass.scan(img, (status, pr) => {
+      if (!passEdit?.reading) return;
+      passEdit.reading = /recogniz/.test(status) ? `Nummer lezen… ${Math.round((pr || 0) * 100)}%` : 'Tekstherkenning laden… (eenmalig)';
+      const r = $('#preading'); if (r) r.textContent = passEdit.reading;
+    });
+    if (!passEdit) return;
+    passEdit.reading = null;
+    if (found) { passEdit.nr = found.nr; passEdit.note = found.score <= 2 ? 'Gevonden. Controleer het nummer met de pas.' : 'Niet zeker: controleer en verbeter het nummer.'; }
+    else passEdit.note = 'Geen nummer gevonden. Typ het over, of neem een scherpere foto van de achterkant.';
+  } catch (e) {
+    if (!passEdit) return;
+    passEdit.reading = null; passEdit.note = 'Tekstherkenning niet beschikbaar (' + e.message + '). Typ het nummer over.';
+  }
+  const inp = $('#pnr'); if (!inp) return;
+  if (!inp.value && passEdit.nr) inp.value = pass.fmtNumber(passEdit.nr).replace(/ /g, '');
+  else passEdit.nr = inp.value.toUpperCase().replace(/[^0-9A-Z-]/g, '');
+  $('#preading').textContent = passEdit.note || '';
+}
+function renderPassEdit(el) {
+  const p = passEdit, owners = passOwners();
+  el.innerHTML = `<h2>${p.isNew ? 'Skipas toevoegen' : 'Skipas wijzigen'}</h2>
+    ${p.photo ? `<img class="pphoto" src="${p.photo}" alt="Foto van de skipas">` : ''}
+    <p class="hint" id="preading">${esc(p.reading || p.note || '')}</p>
+    <label>Van wie<select id="powner"><option value="">Kies…</option>${owners.map(o => `<option value="${o.key}"${o.key === p.owner ? ' selected' : ''}>${esc(o.n)}</option>`).join('')}</select></label>
+    <label>Kaartnummer<input id="pnr" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(p.nr)}" placeholder="${p.reading ? 'wordt gelezen…' : '23 cijfers op de achterkant'}"></label>
+    <p class="fnote">Tip: op de iPhone kun je ook in het vak tikken en <b>Scan tekst</b> kiezen.</p>
+    <div class="row"><label>Soort pas<input id="ptype" value="${esc(p.type || '')}" placeholder="bv. Ski amadé 6 dagen"></label></div>
+    <div class="row"><label>Geldig vanaf<input id="pfrom" type="date" value="${esc(p.from || '')}"></label><label>Tot en met<input id="pto" type="date" value="${esc(p.to || '')}"></label></div>
+    <div class="btns"><button type="button" class="primary" id="psave">Bewaar</button><button type="button" id="pcancel">Annuleer</button>${p.isNew ? '' : '<button type="button" class="danger" id="pdel">Verwijder</button>'}</div>`;
+  const keep = () => Object.assign(passEdit, { owner: $('#powner').value, nr: $('#pnr').value.toUpperCase().replace(/[^0-9A-Z-]/g, ''), type: $('#ptype').value.trim(), from: $('#pfrom').value, to: $('#pto').value });
+  ['powner', 'pnr', 'ptype', 'pfrom', 'pto'].forEach(id => $('#' + id).oninput = keep);
+  $('#psave').onclick = () => {
+    keep();
+    if (!passEdit.owner) { toast('Kies van wie de skipas is'); return; }
+    const { reading, note, isNew, ...rec } = passEdit; void reading; void note; void isNew;
+    const i = passes.findIndex(x => x.id === rec.id);
+    if (i >= 0) passes[i] = rec; else passes.push(rec);
+    if (savePasses()) { passEdit = null; renderPasses(); toast('Skipas bewaard'); }
+  };
+  $('#pcancel').onclick = () => { passEdit = null; renderPasses(); };
+  const d = $('#pdel');
+  if (d) d.onclick = () => {
+    if (!d.dataset.sure) { d.dataset.sure = 1; d.textContent = 'Zeker verwijderen?'; return; }
+    passes = passes.filter(x => x.id !== passEdit.id); savePasses(); passEdit = null; renderPasses();
+  };
+}
