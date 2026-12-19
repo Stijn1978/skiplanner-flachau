@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gebiedsgids Snow Space Flachau</title>
+<meta name="claude:search" content="Gebiedsgids voor een skivakantie in Snow Space Salzburg (Flachau, Wagrain, St. Johann-Alpendorf en Shuttleberg). Een interactieve pistekaart met alle pistes, liften en berghutten, lijsten per sector, verbindingen tussen de dorpen en een après-ski-overzicht. Lijkt op een digitale pisteplan- en huttengids.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#13202c,#e8eef3);--mute:light-dark(#5b6b78,#9aabb8);--line:light-dark(#dfe6ec,#24323f);--snow:light-dark(#eef3f7,#16222d);--blue:light-dark(#1f66d1,#5b9bff);--red:light-dark(#d4231b,#ff5a4f);--black:light-dark(#111,#f2f2f2);--lift:light-dark(#3b4650,#c9d3db);--hut:#f2a20c;--acc:light-dark(#d4231b,#ff5a4f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:14px}h3{font-size:22px;margin:22px 0 8px}
+p{max-width:70ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:16px}
+.lead{color:var(--mute);margin:10px 0 0;font-size:17px}
+.figs{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:18px}
+.fig b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif}
+.fig span{color:var(--mute);font-size:14px}
+.km{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:6px;width:min(320px,100%)}
+.km i{display:block}
+nav.scroll{display:flex;gap:6px;white-space:nowrap;padding:10px max(5vw,16px);border-block:1px solid var(--line);background:var(--bg)}
+nav a{color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:20px;background:var(--snow);font-weight:600;font-size:15px}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+#mapbox{position:relative;background:var(--snow);height:clamp(380px,62vh,720px);touch-action:none;overflow:hidden;border-bottom:1px solid var(--line)}
+#map{width:100%;height:100%;display:block;cursor:grab}
+#map.drag{cursor:grabbing}
+.ctl{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+button,.chip{font:600 15px Barlow,sans-serif;min-height:44px;min-width:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0 12px}
+button:focus-visible,.chip:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#info{position:absolute;left:12px;bottom:12px;right:12px;max-width:420px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:none;box-shadow:0 6px 24px #0002}
+#info b{font-size:18px}
+#info small{color:var(--mute);display:block}
+.key{position:absolute;left:12px;top:12px;background:var(--bg);border-radius:10px;padding:6px 10px;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 12px;border:1px solid var(--line);max-width:calc(100% - 90px)}
+.key i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px 36px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--line);padding:6px 6px 6px 0}
+td{border-bottom:1px solid var(--line);padding:7px 6px 7px 0;vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+.tag{font-size:13px;color:var(--mute)}
+.hut{padding:10px 0;border-bottom:1px solid var(--line)}
+.hut b{font-weight:600}
+.hut p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.ap{color:var(--acc);font-weight:600;font-size:13px}
+.route{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
+.r{border-top:3px solid var(--ink);padding-top:10px}
+.steps{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:6px 0}
+.steps span{background:var(--snow);border-radius:6px;padding:2px 8px;font-weight:500}
+.steps em{color:var(--mute);font-style:normal}
+.alt{background:var(--snow)}
+.qs li{margin:8px 0;max-width:75ch}
+.src{color:var(--mute);font-size:13px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Snow Space Salzburg, vanuit hotel Waidmannsheil</h1>
+  <p class="lead">Alles wat vanaf de starjet 1 in Flachau bereikbaar is én waarvandaan je weer terug kunt skiën: Flachau, Wagrain, St. Johann-Alpendorf en via de Panorama Link ook de Shuttleberg (Flachauwinkl–Kleinarl). Skireis 23–30 januari 2027, 8 personen.</p>
+  <div class="figs" id="figs"><span class="tag">Gegevens laden…</span></div>
+</div></header>
+
+<nav class="scroll" aria-label="Secties">
+  <a href="#kaart">Kaart</a><a href="#sectoren">Per sector</a><a href="#verbindingen">Verbindingen</a><a href="#apres">Après-ski</a><a href="#hutten">Alle hutten</a><a href="#vragen">Vragen &amp; app-plan</a>
+</nav>
+
+<section id="kaart">
+  <div id="mapbox">
+    <svg id="map" role="img" aria-label="Pistekaart met pistes, liften en hutten"></svg>
+    <div class="key"><span><i style="background:var(--blue)"></i>blauw</span><span><i style="background:var(--red)"></i>rood</span><span><i style="background:var(--black)"></i>zwart</span><span><i style="background:var(--lift);height:2px"></i>lift</span><span><span class="dot" style="background:var(--hut)"></span>hut</span><span><span class="dot" style="background:var(--acc);border:2px solid var(--bg)"></span>hotel</span></div>
+    <div class="ctl"><button id="zin" aria-label="Inzoomen">+</button><button id="zout" aria-label="Uitzoomen">−</button><button id="zhome" aria-label="Hotel tonen">⌂</button></div>
+    <div id="info" role="status"></div>
+  </div>
+</section>
+
+<section class="band" id="sectoren"><div class="wrap">
+  <h2>Zes sectoren, één skipas</h2>
+  <p>Tik op een sector om liften, pistes en hutten te zien; de kaart zoomt mee. Lengtes en hoogtes zijn berekend uit kaart- en terreindata en kunnen enkele procenten afwijken van de officiële cijfers.</p>
+  <div class="chips" id="secchips"></div>
+  <div class="cols" id="secbody"></div>
+</div></section>
+
+<section class="band alt" id="verbindingen"><div class="wrap">
+  <h2>Zo kom je overal en weer thuis</h2>
+  <p>Snelste liftvolgorde vanaf de starjet 1 (naast het hotel), berekend met het pistenetwerk. Tijden zijn een ruwe schatting inclusief afdalingen en ±1,5 min wachten per lift; met 8 personen reken je beter wat ruimer. Belangrijk: <b>G-Link</b> (Wagrain ↔ Grafenberg) en <b>Panorama Link</b> (Grießenkareck ↔ Shuttleberg) rijden in beide richtingen. De laatste terugweg uit Alpendorf duurt bijna een uur: vertrek daar uiterlijk rond 15.00 u.</p>
+  <div class="route" id="routes"></div>
+</div></section>
+
+<section class="band" id="apres"><div class="wrap">
+  <h2>Après-ski: het zwaartepunt ligt naast jullie hotel</h2>
+  <p>Hofstadl en Zum Zottl liggen bij de starjet 1, op wandelafstand van Waidmannsheil. Rond de spacejet 1 (Dampfkessel, Schonzeit &amp; Wildzeit) en de achterjet (Fliegenpilz, Kaminklause) zit de tweede cluster. In Wagrain zijn Kuhstall en AlmMonte de grote namen, in Alpendorf Tenne en Butz &amp; Stingl.</p>
+  <div class="cols" id="apreslist"></div>
+</div></section>
+
+<section class="band alt" id="hutten"><div class="wrap">
+  <h2>Alle hutten en restaurants aan de piste</h2>
+  <p>De 52 hutten uit de officiële Snow Space-huttengids plus de horeca uit OpenStreetMap die binnen 250 m van een piste ligt. Hutten met „positie bij benadering” staan niet op de open kaart; hun plek is afgeleid uit de omschrijving van de gids.</p>
+  <label for="q" class="tag">Zoeken</label><br>
+  <input id="q" type="search" placeholder="Naam of sector" style="font:16px Barlow,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(420px,100%);margin:4px 0 14px">
+  <div class="scroll"><table class="stack" id="huttab"><thead><tr><th>Hut</th><th>Sector</th><th>Hoogte</th><th>Waar</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="vragen"><div class="wrap">
+  <h2>Wat ik van jullie nog moet weten</h2>
+  <ol class="qs">
+    <li><b>Niveau van de groep.</b> Skiën alle 8 rood en zwart, of moet de routeplanner voor sommigen blauw-only kunnen (misschien zelfs per persoon of per subgroep)?</li>
+    <li><b>Skipas.</b> Nemen jullie de Ski amadé-pas (ook Zauchensee, Obertauern, Schladming… met de skibus) of de Snow Space-pas? Dat bepaalt of de app ook gebieden buiten dit netwerk moet kennen.</li>
+    <li><b>Telefoons.</b> Hoeveel iPhone en hoeveel Android? Live locatie delen terwijl de telefoon in je zak zit is op iPhone het lastigst; een installeerbare web-app werkt op beide, maar deelt alleen locatie zolang de app open staat.</li>
+    <li><b>Live locatie: hoe „live”?</b> Is elke 30–60 seconden genoeg (zuiniger op de batterij in de kou), of willen jullie bijna realtime?</li>
+    <li><b>Kilometers tellen.</b> Bedoelen jullie alleen afgedaalde pistekilometers (mijn voorstel), of ook liftkilometers?</li>
+    <li><b>Dagritme.</b> Hoe laat starten jullie meestal, wanneer lunch, en blijft de après-ski vast in Flachau of wisselen jullie ook naar Wagrain/Alpendorf?</li>
+    <li><b>Ski-in/ski-out.</b> Bevestig even: het hotel ligt in de Wastlgasse, enkele minuten van de starjet 1. Is dat het vaste start- en eindpunt, of soms ook de spacejet 1 / achterjet?</li>
+  </ol>
+  <h3>Voorstel voor de app</h3>
+  <ul class="qs">
+    <li><b>Installeerbare web-app (PWA)</b> voor iPhone én Android, één link voor de hele groep, geen App Store nodig. Pistenetwerk en kaart staan offline op de telefoon (bereik op de berg is wisselend).</li>
+    <li><b>Ochtendplanner:</b> km voormiddag + km namiddag (of totaal) ingeven → route langs pistes die jullie nog niet deden, met lunchhut onderweg, start en einde bij de starjet 1, rekening met sluitingstijden van de liften.</li>
+    <li><b>Groepskaart:</b> elke 8 posities live, plus „ski naar…”: de app berekent de route bergaf/met liften naar een vriend of een hut.</li>
+    <li><b>Backend:</b> ik stel Supabase of Firebase voor (gratis niveau volstaat voor 8 personen) om posities en „gedane pistes” te delen. Daarvoor heb ik later een gratis account van jullie nodig; dat kan ik niet zelf aanmaken.</li>
+    <li><b>Hosting:</b> GitHub Pages of Netlify (gratis), of als Claude-artifact. Een GitHub-repository koppelen aan deze sessie maakt het werk ook bewaard en deelbaar.</li>
+  </ul>
+  <p class="src" id="src"></p>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COL={easy:'var(--blue)',novice:'var(--blue)',intermediate:'var(--red)',advanced:'var(--black)',freeride:'#e07a00',unknown:'#888'};
+const DIFF={easy:'blauw',novice:'blauw',intermediate:'rood',advanced:'zwart',freeride:'skiroute',unknown:'?'};
+const LT={chair_lift:'stoeltjeslift',gondola:'gondel',cable_car:'kabelbaan','t-bar':'sleeplift',platter:'schotellift',drag_lift:'sleeplift',rope_tow:'oefenlift',magic_carpet:'loopband'};
+let A,C,view,svg=$('#map'),cur=null;
+
+async function load(){
+  const [a,c]=await Promise.all([fetch('area.json').then(r=>r.json()),fetch('connections.json').then(r=>r.json())]);
+  A=a;C=c;init();
+}
+const P=(lon,lat)=>[(lon-13.3)*68000*Math.cos(47.33*Math.PI/180)/68000*1000,(47.33-lat)*1000];
+function init(){
+  const s=A.stats,k=s.pisteKm,tot=(k.easy||0)+(k.intermediate||0)+(k.advanced||0);
+  $('#figs').innerHTML=`<div class="fig"><b>${tot.toFixed(0)} km</b><span>piste bereikbaar vanaf het hotel</span>
+   <div class="km" aria-hidden="true"><i style="width:${k.easy/tot*100}%;background:var(--blue)"></i><i style="width:${k.intermediate/tot*100}%;background:var(--red)"></i><i style="width:${k.advanced/tot*100}%;background:var(--black)"></i></div>
+   <span>${k.easy} blauw · ${k.intermediate} rood · ${k.advanced} zwart</span></div>
+   <div class="fig"><b>${s.lifts}</b><span>liften</span></div>
+   <div class="fig"><b>${s.huts}</b><span>hutten &amp; restaurants</span></div>
+   <div class="fig"><b>${s.bottom}–${s.top} m</b><span>laagste–hoogste punt</span></div>`;
+  $('#src').textContent='Bronnen: '+A.source+' · officiële huttengids snow-space.com · stand december 2026. Liften en pistes kunnen wijzigen; check de Snow Space-app voor wat open is.';
+  drawMap();sectors();routes();huts();apres();
+}
+// ---------- kaart ----------
+let pts=[];
+function drawMap(){
+  const g=[],b=[1e9,1e9,-1e9,-1e9];
+  const path=gg=>gg.map((c,i)=>{const [x,y]=P(c[0],c[1]);b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y);return (i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)}).join('');
+  const ord={easy:0,novice:0,unknown:0,freeride:1,intermediate:2,advanced:3};
+  const ps=[...A.pistes].sort((a,b)=>ord[a.diff]-ord[b.diff]);
+  g.push('<g fill="none" stroke-linecap="round" stroke-linejoin="round" id="gp">'+ps.map(p=>`<path d="${path(p.g)}" stroke="${COL[p.diff]}" stroke-width="2.2" vector-effect="non-scaling-stroke" ${p.diff==='freeride'?'stroke-dasharray="5 4"':''} data-k="p" data-i="${p.id}"/>`).join('')+'</g>');
+  g.push('<g fill="none" id="gl">'+A.lifts.map(l=>`<path d="${path(l.g)}" stroke="var(--lift)" stroke-width="1.6" vector-effect="non-scaling-stroke" data-k="l" data-i="${l.id}"/>`).join('')+'</g>');
+  g.push('<g id="gh">'+A.huts.map((h,i)=>{const [x,y]=P(h.lon,h.lat);return `<circle cx="${x}" cy="${y}" r="5" fill="var(--hut)" stroke="var(--bg)" stroke-width="1.5" vector-effect="non-scaling-stroke" data-k="h" data-i="${i}"/>`}).join('')+'</g>');
+  const [hx,hy]=P(A.base.lon,A.base.lat);
+  g.push(`<g id="hotel"><circle cx="${hx}" cy="${hy}" r="8" fill="var(--acc)" stroke="var(--bg)" stroke-width="3" vector-effect="non-scaling-stroke"/><text x="${hx}" y="${hy}" dx="10" dy="4" font-weight="700" font-size="14" fill="var(--ink)" stroke="var(--snow)" stroke-width="3" paint-order="stroke" vector-effect="non-scaling-stroke" class="lbl">Hotel</text></g>`);
+  svg.innerHTML=g.join('');
+  A.bounds=b;home(true);
+  // labels houden vaste grootte
+}
+function setView(v){view=v;svg.setAttribute('viewBox',`${v[0]} ${v[1]} ${v[2]} ${v[3]}`);const t=svg.querySelector('.lbl');if(t){const s=v[2]/svg.clientWidth;t.setAttribute('font-size',14*s);t.setAttribute('dx',10*s);t.setAttribute('dy',4*s)}svg.querySelectorAll('circle').forEach(c=>c.setAttribute('r',(c.closest('#hotel')?8:5)*v[2]/svg.clientWidth))}
+function fit(b,pad=0.1){const w=svg.clientWidth||600,h=svg.clientHeight||400;let bw=b[2]-b[0],bh=b[3]-b[1];bw*=1+pad*2;bh*=1+pad*2;const r=w/h;if(bw/bh<r)bw=bh*r;else bh=bw/r;const cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;setView([cx-bw/2,cy-bh/2,bw,bh])}
+function home(all){fit(all?A.bounds:(()=>{const [x,y]=P(A.base.lon,A.base.lat);return[x-12,y-14,x+12,y+6]})())}
+function zoom(f,cx,cy){const [x,y,w,h]=view;cx??=x+w/2;cy??=y+h/2;setView([cx-(cx-x)*f,cy-(cy-y)*f,w*f,h*f])}
+$('#zin').onclick=()=>zoom(.7);$('#zout').onclick=()=>zoom(1/.7);$('#zhome').onclick=()=>home(false);
+const toSvg=(e)=>{const r=svg.getBoundingClientRect();return[view[0]+(e.clientX-r.left)/r.width*view[2],view[1]+(e.clientY-r.top)/r.height*view[3]]};
+svg.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=toSvg(e);zoom(e.deltaY>0?1.15:1/1.15,x,y)},{passive:false});
+const ptr=new Map();let moved=0,pinch=0;
+svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;svg.classList.add('drag')});
+svg.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const p=ptr.get(e.pointerId),r=svg.getBoundingClientRect();
+  if(ptr.size===1){const dx=(e.clientX-p[0])/r.width*view[2],dy=(e.clientY-p[1])/r.height*view[3];moved+=Math.abs(e.clientX-p[0])+Math.abs(e.clientY-p[1]);setView([view[0]-dx,view[1]-dy,view[2],view[3]])}
+  else if(ptr.size===2){const o=[...ptr.entries()].find(([k])=>k!==e.pointerId)[1];const d0=Math.hypot(p[0]-o[0],p[1]-o[1]),d1=Math.hypot(e.clientX-o[0],e.clientY-o[1]);if(d0>0){const [x,y]=toSvg({clientX:(e.clientX+o[0])/2,clientY:(e.clientY+o[1])/2});zoom(d0/d1,x,y)}moved=99}
+  ptr.set(e.pointerId,[e.clientX,e.clientY])});
+const up=e=>{ptr.delete(e.pointerId);if(!ptr.size)svg.classList.remove('drag')};
+svg.addEventListener('pointerup',e=>{const t=e.target;up(e);if(moved<6)pick(t)});svg.addEventListener('pointercancel',up);
+function pick(t){const k=t.dataset?.k,i=+t.dataset?.i,box=$('#info');
+  if(!k){box.style.display='none';return}
+  let h='';
+  if(k==='h'){const x=A.huts[i];h=`<b>${esc(x.name)}</b><small>${esc(x.sector)} · ${x.ele} m${x.apres?' · après-ski':''}</small>${x.desc?`<div>${esc(x.desc.slice(0,160))}${x.desc.length>160?'…':''}</div>`:''}`}
+  if(k==='l'){const x=A.lifts.find(l=>l.id===i);h=`<b>${esc(x.name||'Lift')}</b><small>${LT[x.type]||x.type} · ${x.bottom} → ${x.top} m · ${(x.len/1000).toFixed(1)} km${x.both?' · rijdt in beide richtingen':''}</small><small>${esc(x.sector)}</small>`}
+  if(k==='p'){const x=A.pistes.find(p=>p.id===i);h=`<b>${esc(x.name||x.ref||'Piste')}</b><small>${DIFF[x.diff]} · ${x.top} → ${x.bottom} m · stuk van ${x.len} m</small><small>${esc(x.sector)}</small>`}
+  box.innerHTML=h;box.style.display='block'}
+// ---------- sectoren ----------
+function sectors(){
+  const ch=$('#secchips');ch.innerHTML=A.sectors.map((s,i)=>`<button class="chip" id="sec${i}" aria-pressed="false" data-s="${i}">${esc(s)}</button>`).join('');
+  ch.onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.s)};show(0,true);
+}
+function show(i,quiet){
+  const s=A.sectors[i];document.querySelectorAll('#secchips .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==i));
+  const L=A.lifts.filter(l=>l.sector===s&&!['rope_tow','magic_carpet'].includes(l.type)).sort((a,b)=>b.top-a.top);
+  const R=A.runs.filter(r=>r.sector===s&&r.len>250&&r.name!=='(zonder naam)').sort((a,b)=>b.len-a.len);
+  const H=A.huts.filter(h=>h.sector===s);
+  const km=d=>(A.pistes.filter(p=>p.sector===s&&p.diff===d).reduce((t,p)=>t+p.len,0)/1000).toFixed(1);
+  $('#secbody').innerHTML=`<div><h3>${L.length} liften</h3><p class="tag">${km('easy')} km blauw · ${km('intermediate')} km rood · ${km('advanced')} km zwart</p>
+   <table class="stack"><thead><tr><th>Lift</th><th>Type</th><th>Dal → berg</th><th>Lengte</th></tr></thead><tbody>${L.map(l=>`<tr><td>${esc(l.name)}${l.both?' <span class="tag">↕</span>':''}</td><td>${LT[l.type]||esc(l.type)}</td><td class="n">${l.bottom}–${l.top} m</td><td class="n">${(l.len/1000).toFixed(1)} km</td></tr>`).join('')}</tbody></table></div>
+   <div><h3>Pistes</h3><table class="stack"><thead><tr><th>Piste</th><th>Kleur</th><th>Hoogte</th><th>Lengte</th></tr></thead><tbody>${R.map(r=>`<tr><td><span class="dot" style="background:${COL[r.diff]}"></span>${esc(r.name)}</td><td>${DIFF[r.diff]}</td><td class="n">${r.top}–${r.bottom} m</td><td class="n">${(r.len/1000).toFixed(1)} km</td></tr>`).join('')}</tbody></table></div>
+   <div><h3>${H.length} hutten</h3>${H.map(h=>`<div class="hut"><b>${esc(h.name)}</b> <span class="tag">${h.ele} m</span>${h.apres?' <span class="ap">après-ski</span>':''}${h.desc?`<p>${esc(h.desc.slice(0,120))}${h.desc.length>120?'…':''}</p>`:''}</div>`).join('')}</div>`;
+  if(!quiet){const b=[1e9,1e9,-1e9,-1e9];A.lifts.filter(l=>l.sector===s).forEach(l=>l.g.forEach(c=>{const [x,y]=P(c[0],c[1]);b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y)}));fit(b,.25)}
+}
+// ---------- routes ----------
+function routes(){
+  $('#routes').innerHTML=C.map(r=>`<div class="r"><b>${esc(r.target)}</b>
+   <div class="steps"><em>heen ±${r.heen_min} min</em>${r.heen.map(x=>`<span>${esc(x)}</span>`).join('<em>›</em>')}</div>
+   <div class="steps"><em>terug ±${r.terug_min} min</em>${r.terug.map(x=>`<span>${esc(x)}</span>`).join('<em>›</em>')}</div></div>`).join('');
+}
+// ---------- hutten ----------
+function huts(){
+  const tb=$('#huttab tbody'),draw=()=>{const q=$('#q').value.toLowerCase();tb.innerHTML=A.huts.filter(h=>(h.name+' '+h.sector).toLowerCase().includes(q)).map(h=>`<tr><td><b>${esc(h.name)}</b>${h.apres?' <span class="ap">après-ski</span>':''}${h.official?'':' <span class="tag">uit kaartdata</span>'}</td><td>${esc(h.sector)}</td><td class="n">${h.ele} m</td><td>${esc(h.addr||'')}${h.approx?' <span class="tag">positie bij benadering</span>':''}</td></tr>`).join('')};
+  $('#q').addEventListener('input',draw);draw();
+}
+function apres(){
+  const by={};A.huts.filter(h=>h.apres).forEach(h=>(by[h.sector]??=[]).push(h));
+  $('#apreslist').innerHTML=Object.entries(by).map(([s,l])=>`<div><h3>${esc(s)}</h3>${l.sort((a,b)=>a.ele-b.ele).map(h=>`<div class="hut"><b>${esc(h.name)}</b> <span class="tag">${h.ele<1000?'in het dal':'op de berg, '+h.ele+' m'}</span>${h.desc?`<p>${esc(h.desc.slice(0,110))}${h.desc.length>110?'…':''}</p>`:''}</div>`).join('')}</div>`).join('');
+}
+const ro=new ResizeObserver(()=>{if(view)setView(view)});ro.observe(svg);
+load().catch(e=>{$('#figs').textContent='Kon de gegevens niet laden: '+e.message});
+}
+</script>
+</body>
+</html>

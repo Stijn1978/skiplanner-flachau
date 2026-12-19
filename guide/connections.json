@@ -1,0 +1,125 @@
+[
+ {
+  "target": "Flachau – top Grießenkareck",
+  "heen_min": 23,
+  "heen": [
+   "starjet 1",
+   "starjet 2",
+   "Spacejet 3",
+   "Top Liner"
+  ],
+  "terug_min": 14,
+  "terug": [
+   "Kogelalmbahn"
+  ]
+ },
+ {
+  "target": "Wagrain – dal Flying Mozart",
+  "heen_min": 24,
+  "heen": [
+   "starjet 1",
+   "starjet 2",
+   "Spacejet 3"
+  ],
+  "terug_min": 20,
+  "terug": [
+   "Flying Mozart I",
+   "Flying Mozart II"
+  ]
+ },
+ {
+  "target": "Wagrain – Grafenberg (top)",
+  "heen_min": 36,
+  "heen": [
+   "starjet 1",
+   "starjet 2",
+   "Spacejet 3",
+   "G-Link Wagrain",
+   "Grafenbergbahn"
+  ],
+  "terug_min": 29,
+  "terug": [
+   "G-Link Wagrain",
+   "Flying Mozart I",
+   "Flying Mozart II"
+  ]
+ },
+ {
+  "target": "Sonntagskogel",
+  "heen_min": 39,
+  "heen": [
+   "starjet 1",
+   "starjet 2",
+   "Spacejet 3",
+   "G-Link Wagrain",
+   "Grafenbergbahn"
+  ],
+  "terug_min": 41,
+  "terug": [
+   "Sonntagskogelbahn II",
+   "Sonntagskogelbahn I",
+   "Hachau-Bahn",
+   "G-Link Wagrain",
+   "Flying Mozart I",
+   "Flying Mozart II"
+  ]
+ },
+ {
+  "target": "St. Johann – Alpendorf (dal)",
+  "heen_min": 58,
+  "heen": [
+   "starjet 1",
+   "starjet 2",
+   "Spacejet 3",
+   "G-Link Wagrain",
+   "Grafenbergbahn",
+   "Sonntagskogelbahn II",
+   "Strassalmbahn"
+  ],
+  "terug_min": 55,
+  "terug": [
+   "Alpendorf Gondelbahn",
+   "Obergassalmbahn",
+   "Sonntagskogelbahn III",
+   "Sonntagskogelbahn I",
+   "Hachau-Bahn",
+   "G-Link Wagrain",
+   "Flying Mozart I",
+   "Flying Mozart II"
+  ]
+ },
+ {
+  "target": "Shuttleberg – Kleinarl kant",
+  "heen_min": 32,
+  "heen": [
+   "starjet 1",
+   "starjet 2",
+   "Spacejet 3",
+   "Panorama Link"
+  ],
+  "terug_min": 28,
+  "terug": [
+   "Bubble Shuttle",
+   "Panorama Link",
+   "Kogelalmbahn"
+  ]
+ },
+ {
+  "target": "Shuttleberg – Flachauwinkl dal",
+  "heen_min": 38,
+  "heen": [
+   "starjet 1",
+   "starjet 2",
+   "Spacejet 3",
+   "Panorama Link"
+  ],
+  "terug_min": 39,
+  "terug": [
+   "Sunshine Shuttle",
+   "Family Shuttle",
+   "Powder Shuttle",
+   "Panorama Link",
+   "Kogelalmbahn"
+  ]
+ }
+]

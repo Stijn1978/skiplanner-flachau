@@ -1,0 +1,917 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-19T08:54:50Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 344468309,
+  "lat": 47.2515611,
+  "lon": 13.5305252,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Almrauschütte"
+  }
+},
+{
+  "type": "node",
+  "id": 344742942,
+  "lat": 47.2546309,
+  "lon": 13.5490616,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "name": "Sonnenalm"
+  }
+},
+{
+  "type": "node",
+  "id": 350346198,
+  "lat": 47.2530740,
+  "lon": 13.5706511,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Edelweisshütte"
+  }
+},
+{
+  "type": "node",
+  "id": 350346208,
+  "lat": 47.2505325,
+  "lon": 13.5727204,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Mankeialm",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 350346217,
+  "lat": 47.2594087,
+  "lon": 13.5440804,
+  "tags": {
+    "addr:housenumber": "70",
+    "addr:street": "Wiseneggstraße",
+    "amenity": "restaurant",
+    "name": "Treff 2000"
+  }
+},
+{
+  "type": "node",
+  "id": 350346225,
+  "lat": 47.2642253,
+  "lon": 13.5640105,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Kringsalm",
+    "website": "https://www.kringsalm.at/"
+  }
+},
+{
+  "type": "node",
+  "id": 356164464,
+  "lat": 47.2641523,
+  "lon": 13.5648913,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Seekarhaus",
+    "stars": "4",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 359592121,
+  "lat": 47.2482757,
+  "lon": 13.5627649,
+  "tags": {
+    "addr:city": "Tweng",
+    "addr:country": "AT",
+    "addr:housenumber": "51",
+    "addr:postcode": "5562",
+    "addr:street": "Ringstraße",
+    "amenity": "restaurant",
+    "bar": "yes",
+    "contact:email": "luerzer-alm@luerzer.at",
+    "contact:facebook": "luerzeralm",
+    "contact:phone": "+4364567289",
+    "contact:website": "https://www.luerzeralm.at/",
+    "cuisine": "regional",
+    "name": "Lürzer Alm",
+    "opening_hours": "Su-We 12:00-01:00, Th-Sa 12:00-02:00",
+    "opening_hours:kitchen": "12:00-22:00"
+  }
+},
+{
+  "type": "node",
+  "id": 389786536,
+  "lat": 47.2457830,
+  "lon": 13.5674000,
+  "tags": {
+    "created_by": "GPSBabel-1.3.6",
+    "ele": "1670",
+    "massif": "Schladminger Tauern",
+    "name": "Wismeyerhaus",
+    "note": "Koordinaten vom ÖAV zur Verfügung gestellt",
+    "operator": "Alpenverein Edelweiß",
+    "tourism": "alpine_hut"
+  }
+},
+{
+  "type": "node",
+  "id": 605006603,
+  "lat": 47.2623363,
+  "lon": 13.5453773,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Hochalm"
+  }
+},
+{
+  "type": "node",
+  "id": 634870488,
+  "lat": 47.2408960,
+  "lon": 13.5723160,
+  "tags": {
+    "addr:city": "Tweng",
+    "addr:country": "AT",
+    "addr:housenumber": "4",
+    "addr:postcode": "5562",
+    "addr:street": "Alpenstraße",
+    "amenity": "restaurant",
+    "at_bev:addr_date": "2018-04-02",
+    "check_date": "2025-12-29",
+    "name": "Schaidbergstube"
+  }
+},
+{
+  "type": "node",
+  "id": 634872515,
+  "lat": 47.2459730,
+  "lon": 13.5667527,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Austria Alpinhotel"
+  }
+},
+{
+  "type": "node",
+  "id": 876909470,
+  "lat": 47.2502808,
+  "lon": 13.5305219,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Weningeralm",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "node",
+  "id": 880154034,
+  "lat": 47.2478969,
+  "lon": 13.5629387,
+  "tags": {
+    "addr:city": "Tweng",
+    "addr:country": "AT",
+    "addr:housenumber": "2",
+    "addr:postcode": "5562",
+    "addr:street": "Mozartgasse",
+    "amenity": "restaurant",
+    "bar": "yes",
+    "contact:email": "info@latschnalm.at",
+    "contact:facebook": "LatschnAlm",
+    "contact:phone": "+4364567288",
+    "contact:website": "https://www.latschnalm.at/",
+    "name": "Latsch'n Alm"
+  }
+},
+{
+  "type": "node",
+  "id": 1143463098,
+  "lat": 47.2495979,
+  "lon": 13.5547641,
+  "tags": {
+    "amenity": "bar",
+    "contact:website": "https://www.gruberstadl.at/die-qubar.html",
+    "name": "QuBar",
+    "opening_hours": "14:00+"
+  }
+},
+{
+  "type": "node",
+  "id": 2619912450,
+  "lat": 47.2525597,
+  "lon": 13.5408092,
+  "tags": {
+    "addr:city": "Obertauern",
+    "addr:country": "AT",
+    "addr:housenumber": "28",
+    "addr:postcode": "5562",
+    "addr:street": "Wiseneggstraße",
+    "amenity": "restaurant",
+    "contact:email": "info@flubachalm.at",
+    "contact:facebook": "Flubachalm-192788326829",
+    "contact:phone": "+436604003399",
+    "contact:website": "https://www.flubachalm.at/",
+    "name": "Flubachalm"
+  }
+},
+{
+  "type": "node",
+  "id": 3922277229,
+  "lat": 47.2479896,
+  "lon": 13.5599846,
+  "tags": {
+    "addr:city": "Tweng",
+    "addr:country": "AT",
+    "addr:housenumber": "65",
+    "addr:postcode": "5562",
+    "addr:street": "Römerstraße",
+    "amenity": "restaurant",
+    "at_bev:addr_date": "2018-04-02",
+    "contact:email": "info@restaurant-freiwild.at",
+    "contact:facebook": "FreiwildDasModerneWirtshaus",
+    "contact:phone": "+43645674447",
+    "contact:website": "https://www.restaurant-freiwild.at/",
+    "cuisine": "regional",
+    "name": "Freiwild",
+    "opening_hours": "11:30-22:30; Tu off",
+    "opening_hours:kitchen": "12:00-21:00; Tu off"
+  }
+},
+{
+  "type": "node",
+  "id": 4237984104,
+  "lat": 47.2637534,
+  "lon": 13.5631630,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Dikt'nalm"
+  }
+},
+{
+  "type": "node",
+  "id": 4280880796,
+  "lat": 47.2488264,
+  "lon": 13.5573319,
+  "tags": {
+    "amenity": "cafe",
+    "name": "Cafe Binggl",
+    "opening_hours": "09:00-18:00"
+  }
+},
+{
+  "type": "node",
+  "id": 5839402955,
+  "lat": 47.2511136,
+  "lon": 13.5440717,
+  "tags": {
+    "addr:city": "Obertauern",
+    "addr:country": "AT",
+    "addr:housenumber": "14",
+    "addr:postcode": "5562",
+    "addr:street": "Römerstraße",
+    "amenity": "restaurant",
+    "at_bev:addr_date": "2018-04-02",
+    "name": "die Talstation",
+    "website": "https://www.tauernlift.at/restaurant-obertauern"
+  }
+},
+{
+  "type": "node",
+  "id": 6821845785,
+  "lat": 47.2806152,
+  "lon": 13.5998651,
+  "tags": {
+    "addr:city": "Forstau",
+    "addr:postcode": "5552",
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "name": "Oberhütte am See",
+    "phone": "+43 664 916 97 28"
+  }
+},
+{
+  "type": "node",
+  "id": 6821845786,
+  "lat": 47.2806940,
+  "lon": 13.5998862,
+  "tags": {
+    "addr:city": "Forstau",
+    "addr:postcode": "5552",
+    "name": "Oberhütte am See",
+    "tourism": "alpine_hut"
+  }
+},
+{
+  "type": "node",
+  "id": 10769298739,
+  "lat": 47.2514603,
+  "lon": 13.5415121,
+  "tags": {
+    "addr:city": "Obertauern",
+    "addr:country": "AT",
+    "addr:housenumber": "4",
+    "addr:postcode": "5562",
+    "addr:street": "Wiseneggstraße",
+    "amenity": "restaurant",
+    "contact:email": "jules@carpesolem.at",
+    "contact:phone": "+43645674499",
+    "contact:website": "http://www.jules.carpesolem.at",
+    "name": "Carpe Solem Jules",
+    "opening_hours": "15:00-22:00",
+    "opening_hours:kitchen": "16:00-21:00"
+  }
+},
+{
+  "type": "node",
+  "id": 10769468738,
+  "lat": 47.2515172,
+  "lon": 13.5428189,
+  "tags": {
+    "addr:city": "Obertauern",
+    "addr:country": "AT",
+    "addr:housenumber": "9",
+    "addr:postcode": "5562",
+    "addr:street": "Römerstraße",
+    "amenity": "restaurant",
+    "name": "Restaurant Ferdinando"
+  }
+},
+{
+  "type": "node",
+  "id": 10771767663,
+  "lat": 47.2507944,
+  "lon": 13.5514146,
+  "tags": {
+    "addr:city": "Obertauern",
+    "addr:country": "AT",
+    "addr:housenumber": "41",
+    "addr:postcode": "5562",
+    "addr:street": "Römerstraße",
+    "amenity": "bar",
+    "contact:email": "reservierung@roemerbar.at",
+    "contact:facebook": "roemerbar",
+    "contact:phone": "+43645672380",
+    "contact:website": "https://roemerbar.at",
+    "name": "Römerbar",
+    "opening_hours": "20:00-01:00; Tu 00:00-01:00"
+  }
+},
+{
+  "type": "node",
+  "id": 10771807004,
+  "lat": 47.2496109,
+  "lon": 13.5546460,
+  "tags": {
+    "alt_name": "Snowwhite Schirm",
+    "amenity": "bar",
+    "contact:website": "https://www.weltcupschirm.at/",
+    "name": "Weltcup Schirm",
+    "opening_hours": "14:00+"
+  }
+},
+{
+  "type": "node",
+  "id": 10771870013,
+  "lat": 47.2489419,
+  "lon": 13.5569412,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "american;pizza",
+    "email": "relax@lazy-flamingo.at",
+    "name": "Lazy Flamingo Diner",
+    "opening_hours": "Mo-Su 10:00-23:00",
+    "opening_hours:kitchen": "Mo-Su 10:00-20:30",
+    "outdoor_seating": "yes",
+    "phone": "+43 6456 7336 909",
+    "website": "https://www.lazy-flamingo.at/"
+  }
+},
+{
+  "type": "node",
+  "id": 10776008436,
+  "lat": 47.2473313,
+  "lon": 13.5594469,
+  "tags": {
+    "addr:city": "Obertauern",
+    "addr:country": "AT",
+    "addr:housenumber": "62",
+    "addr:postcode": "5562",
+    "addr:street": "Römerstraße",
+    "amenity": "restaurant",
+    "contact:email": "info@tauerngloeckl.at",
+    "contact:facebook": "tauerngloeckl",
+    "contact:phone": "+4369919010112",
+    "contact:website": "https://www.tauernhotels.com/de/tauerngl%C3%B6ckl/pizzeria/",
+    "name": "Restaurant Pizzeria Tauernglöckl"
+  }
+},
+{
+  "type": "node",
+  "id": 10776515413,
+  "lat": 47.2479255,
+  "lon": 13.5623375,
+  "tags": {
+    "addr:city": "Tweng",
+    "addr:country": "AT",
+    "addr:housenumber": "53",
+    "addr:postcode": "5562",
+    "addr:street": "Ringstraße",
+    "amenity": "bar",
+    "contact:email": "hotel-lue@luerzer.at",
+    "contact:facebook": "https://www.facebook.com/profile.php?id=100086318022958",
+    "contact:phone": "+4364567662",
+    "contact:website": "https://www.lü.at/",
+    "name": "LÜ Genuss in der Mitte",
+    "opening_hours": "17:00-24:00"
+  }
+},
+{
+  "type": "node",
+  "id": 10776604085,
+  "lat": 47.2482961,
+  "lon": 13.5622918,
+  "tags": {
+    "addr:city": "Tweng",
+    "addr:country": "AT",
+    "addr:housenumber": "74",
+    "addr:postcode": "5562",
+    "addr:street": "Ringstraße",
+    "amenity": "restaurant",
+    "contact:email": "mundwerk@luerzer.at",
+    "contact:phone": "+4364567200932",
+    "contact:website": "https://www.meinmundwerk.at/",
+    "name": "Mundwerk",
+    "opening_hours": "10:00-24:00",
+    "opening_hours:kitchen": "11:00-22:00"
+  }
+},
+{
+  "type": "node",
+  "id": 10778627281,
+  "lat": 47.2474719,
+  "lon": 13.5616654,
+  "tags": {
+    "addr:city": "Tweng",
+    "addr:country": "AT",
+    "addr:housenumber": "73",
+    "addr:postcode": "5562",
+    "addr:street": "Römerstraße",
+    "alt_name": "Turmstubn;Turmstuben",
+    "amenity": "restaurant",
+    "contact:email": "turmstubn@krallinger.at",
+    "contact:phone": "+4364567258",
+    "contact:website": "https://www.turmstubn.at/",
+    "level": "1",
+    "name": "Turmstub'n",
+    "opening_hours": "11:00-22:00; Mo off"
+  }
+},
+{
+  "type": "node",
+  "id": 10782788380,
+  "lat": 47.2525773,
+  "lon": 13.5410958,
+  "tags": {
+    "amenity": "bar",
+    "contact:website": "https://www.flubachalm.at/apres-ski",
+    "name": "Après Ski-Bar"
+  }
+},
+{
+  "type": "node",
+  "id": 11757385600,
+  "lat": 47.2502153,
+  "lon": 13.5382548,
+  "tags": {
+    "amenity": "restaurant",
+    "email": "office@rauchundrebe.at",
+    "name": "Rauch & Rebe",
+    "opening_hours": "We-Su 17:00-23:00",
+    "phone": "+43 6456 7212",
+    "website": "https://www.rauchundrebe.at/"
+  }
+},
+{
+  "type": "node",
+  "id": 13072347744,
+  "lat": 47.2465315,
+  "lon": 13.5621547,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "email": "dav-haus.obertauern@sbg.at",
+    "name": "Restaurant Lärchenstube",
+    "outdoor_seating": "yes",
+    "phone": "+43 6456 7307",
+    "website": "https://www.alpenverein.de/verband/huetten-und-wege/huetten-des-bundesverbands/dav-haus-obertauern"
+  }
+},
+{
+  "type": "node",
+  "id": 14362839807,
+  "lat": 47.2490950,
+  "lon": 13.5563413,
+  "tags": {
+    "addr:city": "Obertauern",
+    "addr:housenumber": "51",
+    "addr:postcode": "5562",
+    "addr:street": "Römerstraße",
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "name": "Tante Mitzi",
+    "opening_hours": "17:30 - 01:00",
+    "outdoor_seating": "yes",
+    "phone": "+43 664 75090000",
+    "website": "https://tantemitzi.com/"
+  }
+},
+{
+  "type": "way",
+  "id": 61959022,
+  "bounds": {
+    "minlat": 47.2678124,
+    "minlon": 13.4964828,
+    "maxlat": 47.2680688,
+    "maxlon": 13.4968724
+  },
+  "geometry": [
+    { "lat": 47.2679217, "lon": 13.4964828 },
+    { "lat": 47.2680162, "lon": 13.4965931 },
+    { "lat": 47.2679844, "lon": 13.4966521 },
+    { "lat": 47.2680688, "lon": 13.4967507 },
+    { "lat": 47.2680034, "lon": 13.4968724 },
+    { "lat": 47.2679568, "lon": 13.4968180 },
+    { "lat": 47.2679382, "lon": 13.4968526 },
+    { "lat": 47.2678541, "lon": 13.4967545 },
+    { "lat": 47.2678606, "lon": 13.4967424 },
+    { "lat": 47.2678124, "lon": 13.4966861 },
+    { "lat": 47.2679217, "lon": 13.4964828 }
+  ],
+  "tags": {
+    "addr:city": "Untertauern",
+    "addr:country": "AT",
+    "addr:housename": "Vordergnadenalpe",
+    "addr:housenumber": "20",
+    "addr:postcode": "5561",
+    "addr:street": "Gnadenalmstraße",
+    "amenity": "restaurant",
+    "at_bev:addr_date": "2018-04-02",
+    "building": "yes",
+    "cuisine": "regional",
+    "ele": "1250",
+    "name": "Gnadenalm",
+    "phone": "+43 6456 7351",
+    "website": "https://www.gnadenalm.com",
+    "wikidata": "Q1533004",
+    "wikipedia": "de:Gnadenalm"
+  }
+},
+{
+  "type": "way",
+  "id": 74472620,
+  "bounds": {
+    "minlat": 47.2446481,
+    "minlon": 13.5593520,
+    "maxlat": 47.2448001,
+    "maxlon": 13.5596110
+  },
+  "geometry": [
+    { "lat": 47.2447279, "lon": 13.5593533 },
+    { "lat": 47.2447249, "lon": 13.5595497 },
+    { "lat": 47.2447473, "lon": 13.5595677 },
+    { "lat": 47.2447642, "lon": 13.5595241 },
+    { "lat": 47.2448001, "lon": 13.5595580 },
+    { "lat": 47.2447741, "lon": 13.5596110 },
+    { "lat": 47.2446828, "lon": 13.5595660 },
+    { "lat": 47.2446702, "lon": 13.5595660 },
+    { "lat": 47.2446571, "lon": 13.5595592 },
+    { "lat": 47.2446582, "lon": 13.5595022 },
+    { "lat": 47.2446481, "lon": 13.5595023 },
+    { "lat": 47.2446490, "lon": 13.5593711 },
+    { "lat": 47.2446940, "lon": 13.5593720 },
+    { "lat": 47.2446939, "lon": 13.5593520 },
+    { "lat": 47.2447279, "lon": 13.5593533 }
+  ],
+  "tags": {
+    "addr:city": "Tweng",
+    "addr:country": "AT",
+    "addr:housename": "ACHENRAINHÜTTE",
+    "addr:housenumber": "98",
+    "addr:postcode": "5562",
+    "addr:street": "Obertauern",
+    "amenity": "restaurant",
+    "at_bev:addr_date": "2018-04-02",
+    "building": "yes",
+    "building:levels": "1",
+    "name": "Achenrainhütte",
+    "website": "https://achenrainhuette.com/"
+  }
+},
+{
+  "type": "way",
+  "id": 74472634,
+  "bounds": {
+    "minlat": 47.2412227,
+    "minlon": 13.5715556,
+    "maxlat": 47.2414109,
+    "maxlon": 13.5717837
+  },
+  "geometry": [
+    { "lat": 47.2414109, "lon": 13.5716197 },
+    { "lat": 47.2413847, "lon": 13.5717837 },
+    { "lat": 47.2412227, "lon": 13.5717240 },
+    { "lat": 47.2412531, "lon": 13.5715556 },
+    { "lat": 47.2414109, "lon": 13.5716197 }
+  ],
+  "tags": {
+    "addr:city": "Tweng",
+    "addr:country": "AT",
+    "addr:housenumber": "7",
+    "addr:postcode": "5562",
+    "addr:street": "Alpenstraße",
+    "amenity": "restaurant",
+    "at_bev:addr_date": "2018-04-02",
+    "building": "yes",
+    "email": "heustadl@breitlehenalm.at",
+    "name": "HeuStadl",
+    "website": "https://www.breitlehenalm.at/de/heustadl/"
+  }
+},
+{
+  "type": "way",
+  "id": 104254173,
+  "bounds": {
+    "minlat": 47.2480774,
+    "minlon": 13.5629827,
+    "maxlat": 47.2482945,
+    "maxlon": 13.5632301
+  },
+  "geometry": [
+    { "lat": 47.2482748, "lon": 13.5630390 },
+    { "lat": 47.2482945, "lon": 13.5631116 },
+    { "lat": 47.2482715, "lon": 13.5631903 },
+    { "lat": 47.2482491, "lon": 13.5631998 },
+    { "lat": 47.2482416, "lon": 13.5632074 },
+    { "lat": 47.2482345, "lon": 13.5632145 },
+    { "lat": 47.2482190, "lon": 13.5632301 },
+    { "lat": 47.2480774, "lon": 13.5631404 },
+    { "lat": 47.2481234, "lon": 13.5629827 },
+    { "lat": 47.2482027, "lon": 13.5630329 },
+    { "lat": 47.2482125, "lon": 13.5629996 },
+    { "lat": 47.2482748, "lon": 13.5630390 }
+  ],
+  "tags": {
+    "addr:city": "Tweng",
+    "addr:country": "AT",
+    "addr:housenumber": "3",
+    "addr:postcode": "5562",
+    "addr:street": "Mozartgasse",
+    "alt_name": "Gruberstadl",
+    "amenity": "restaurant",
+    "bar": "yes",
+    "building": "yes",
+    "contact:email": "info@gruberstadl.at",
+    "contact:phone": "+4364567288607",
+    "contact:website": "https://www.gruberstadl.at/",
+    "name": "Gruber Stadl"
+  }
+},
+{
+  "type": "way",
+  "id": 124722887,
+  "bounds": {
+    "minlat": 47.2354814,
+    "minlon": 13.6141873,
+    "maxlat": 47.2356562,
+    "maxlon": 13.6142878
+  },
+  "geometry": [
+    { "lat": 47.2356560, "lon": 13.6141873 },
+    { "lat": 47.2354814, "lon": 13.6141881 },
+    { "lat": 47.2354816, "lon": 13.6142878 },
+    { "lat": 47.2356562, "lon": 13.6142870 },
+    { "lat": 47.2356560, "lon": 13.6141873 }
+  ],
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "regional",
+    "name": "Tonimörtlhütte",
+    "website": "https://www.tonimoertlhof.at/alm.htm"
+  }
+},
+{
+  "type": "way",
+  "id": 218040933,
+  "bounds": {
+    "minlat": 47.2408954,
+    "minlon": 13.5336274,
+    "maxlat": 47.2412030,
+    "maxlon": 13.5339633
+  },
+  "geometry": [
+    { "lat": 47.2410559, "lon": 13.5339633 },
+    { "lat": 47.2408954, "lon": 13.5338126 },
+    { "lat": 47.2409008, "lon": 13.5336274 },
+    { "lat": 47.2410339, "lon": 13.5336313 },
+    { "lat": 47.2411335, "lon": 13.5337226 },
+    { "lat": 47.2412030, "lon": 13.5338355 },
+    { "lat": 47.2411526, "lon": 13.5339244 },
+    { "lat": 47.2410559, "lon": 13.5339633 }
+  ],
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "contact:email": "office@obertauern-seilbahn.at",
+    "contact:facebook": "gamsmilchbar",
+    "contact:phone": "+436456724722",
+    "contact:website": "https://www.gamsmilchbar.at/",
+    "name": "Gamsmilchbar",
+    "opening_hours": "Dec-May 10:00-16:00"
+  }
+},
+{
+  "type": "way",
+  "id": 424362493,
+  "bounds": {
+    "minlat": 47.2486374,
+    "minlon": 13.5629694,
+    "maxlat": 47.2487281,
+    "maxlon": 13.5631031
+  },
+  "geometry": [
+    { "lat": 47.2486980, "lon": 13.5630993 },
+    { "lat": 47.2486805, "lon": 13.5631031 },
+    { "lat": 47.2486633, "lon": 13.5630967 },
+    { "lat": 47.2486491, "lon": 13.5630811 },
+    { "lat": 47.2486400, "lon": 13.5630587 },
+    { "lat": 47.2486374, "lon": 13.5630328 },
+    { "lat": 47.2486418, "lon": 13.5630075 },
+    { "lat": 47.2486523, "lon": 13.5629866 },
+    { "lat": 47.2486676, "lon": 13.5629732 },
+    { "lat": 47.2486851, "lon": 13.5629694 },
+    { "lat": 47.2487023, "lon": 13.5629758 },
+    { "lat": 47.2487165, "lon": 13.5629914 },
+    { "lat": 47.2487256, "lon": 13.5630138 },
+    { "lat": 47.2487281, "lon": 13.5630397 },
+    { "lat": 47.2487238, "lon": 13.5630650 },
+    { "lat": 47.2487132, "lon": 13.5630859 },
+    { "lat": 47.2486980, "lon": 13.5630993 }
+  ],
+  "tags": {
+    "amenity": "bar",
+    "building": "yes",
+    "name": "Lürzer Schirmbar",
+    "opening_hours": "10:00-20:00"
+  }
+},
+{
+  "type": "way",
+  "id": 427778442,
+  "bounds": {
+    "minlat": 47.2410725,
+    "minlon": 13.5719683,
+    "maxlat": 47.2412972,
+    "maxlon": 13.5723072
+  },
+  "geometry": [
+    { "lat": 47.2412972, "lon": 13.5721653 },
+    { "lat": 47.2411889, "lon": 13.5719683 },
+    { "lat": 47.2411831, "lon": 13.5719746 },
+    { "lat": 47.2410861, "lon": 13.5720814 },
+    { "lat": 47.2410725, "lon": 13.5720964 },
+    { "lat": 47.2411849, "lon": 13.5723072 },
+    { "lat": 47.2412972, "lon": 13.5721653 }
+  ],
+  "tags": {
+    "addr:city": "Obertauern",
+    "addr:country": "AT",
+    "addr:housenumber": "5",
+    "addr:postcode": "5562",
+    "addr:street": "Alpenstraße",
+    "amenity": "restaurant",
+    "building": "yes",
+    "check_date": "2025-12-28",
+    "name": "Alte Alm",
+    "phone": "+43 6456 7479",
+    "website": "https://www.altealm.at/alm.html"
+  }
+},
+{
+  "type": "way",
+  "id": 431160744,
+  "bounds": {
+    "minlat": 47.2521835,
+    "minlon": 13.5771360,
+    "maxlat": 47.2522468,
+    "maxlon": 13.5772300
+  },
+  "geometry": [
+    { "lat": 47.2522468, "lon": 13.5771943 },
+    { "lat": 47.2522468, "lon": 13.5771717 },
+    { "lat": 47.2522397, "lon": 13.5771516 },
+    { "lat": 47.2522270, "lon": 13.5771387 },
+    { "lat": 47.2522117, "lon": 13.5771360 },
+    { "lat": 47.2521974, "lon": 13.5771440 },
+    { "lat": 47.2521872, "lon": 13.5771610 },
+    { "lat": 47.2521835, "lon": 13.5771830 },
+    { "lat": 47.2521872, "lon": 13.5772050 },
+    { "lat": 47.2521974, "lon": 13.5772219 },
+    { "lat": 47.2522117, "lon": 13.5772300 },
+    { "lat": 47.2522270, "lon": 13.5772272 },
+    { "lat": 47.2522396, "lon": 13.5772144 },
+    { "lat": 47.2522468, "lon": 13.5771943 }
+  ],
+  "tags": {
+    "amenity": "bar",
+    "building": "yes",
+    "building:levels": "1",
+    "name": "Bar am Plattenkar"
+  }
+},
+{
+  "type": "way",
+  "id": 431161429,
+  "bounds": {
+    "minlat": 47.2680461,
+    "minlon": 13.5758062,
+    "maxlat": 47.2681652,
+    "maxlon": 13.5759839
+  },
+  "geometry": [
+    { "lat": 47.2680661, "lon": 13.5759622 },
+    { "lat": 47.2680841, "lon": 13.5759781 },
+    { "lat": 47.2681046, "lon": 13.5759839 },
+    { "lat": 47.2681253, "lon": 13.5759791 },
+    { "lat": 47.2681436, "lon": 13.5759641 },
+    { "lat": 47.2681573, "lon": 13.5759408 },
+    { "lat": 47.2681648, "lon": 13.5759120 },
+    { "lat": 47.2681652, "lon": 13.5758811 },
+    { "lat": 47.2681583, "lon": 13.5758519 },
+    { "lat": 47.2681451, "lon": 13.5758280 },
+    { "lat": 47.2681272, "lon": 13.5758121 },
+    { "lat": 47.2681066, "lon": 13.5758062 },
+    { "lat": 47.2680859, "lon": 13.5758111 },
+    { "lat": 47.2680676, "lon": 13.5758261 },
+    { "lat": 47.2680539, "lon": 13.5758494 },
+    { "lat": 47.2680464, "lon": 13.5758782 },
+    { "lat": 47.2680461, "lon": 13.5759091 },
+    { "lat": 47.2680529, "lon": 13.5759382 },
+    { "lat": 47.2680661, "lon": 13.5759622 }
+  ],
+  "tags": {
+    "amenity": "pub",
+    "building": "retail",
+    "name": "Hundskogel Alm",
+    "operator": "Franz und Hermann",
+    "outdoor_seating": "yes",
+    "seasonal": "winter"
+  }
+},
+{
+  "type": "way",
+  "id": 559499782,
+  "bounds": {
+    "minlat": 47.2482075,
+    "minlon": 13.5631998,
+    "maxlat": 47.2482970,
+    "maxlon": 13.5633320
+  },
+  "geometry": [
+    { "lat": 47.2482773, "lon": 13.5632111 },
+    { "lat": 47.2482880, "lon": 13.5632262 },
+    { "lat": 47.2482949, "lon": 13.5632456 },
+    { "lat": 47.2482970, "lon": 13.5632672 },
+    { "lat": 47.2482943, "lon": 13.5632886 },
+    { "lat": 47.2482871, "lon": 13.5633077 },
+    { "lat": 47.2482760, "lon": 13.5633222 },
+    { "lat": 47.2482623, "lon": 13.5633306 },
+    { "lat": 47.2482475, "lon": 13.5633320 },
+    { "lat": 47.2482332, "lon": 13.5633262 },
+    { "lat": 47.2482209, "lon": 13.5633140 },
+    { "lat": 47.2482120, "lon": 13.5632965 },
+    { "lat": 47.2482075, "lon": 13.5632757 },
+    { "lat": 47.2482077, "lon": 13.5632539 },
+    { "lat": 47.2482190, "lon": 13.5632301 },
+    { "lat": 47.2482345, "lon": 13.5632145 },
+    { "lat": 47.2482416, "lon": 13.5632074 },
+    { "lat": 47.2482491, "lon": 13.5631998 },
+    { "lat": 47.2482638, "lon": 13.5632020 },
+    { "lat": 47.2482773, "lon": 13.5632111 }
+  ],
+  "tags": {
+    "amenity": "bar",
+    "building": "yes",
+    "name": "Black Diamond Schirm"
+  }
+}
+
+  ]
+}

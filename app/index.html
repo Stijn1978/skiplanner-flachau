@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skiplanner Flachau</title>
+<meta name="claude:search" content="Skiplanner-app voor een vriendengroep in Snow Space Salzburg. Je geeft per voormiddag en namiddag het aantal kilometers in en krijgt een route langs pistes die je nog niet deed, met lunchhut, liften, wandelstukken en hutten onderweg. Met een offline pistekaart, groepsposities, ski-naar-navigatie, huttenlijst en voortgang. Lijkt op een ski-navigatie- of skitracker-app.">
+<meta name="theme-color" content="#d4231b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Skiplanner">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <h1>Skiplanner <span>Flachau</span></h1>
+  <p id="status" class="status">Netwerk laden…</p>
+</header>
+
+<main>
+  <!-- VANDAAG -->
+  <section id="v-plan" class="view">
+    <div class="card">
+      <label class="chk"><input type="checkbox" id="exc"> Uitstapdagen tonen (Zauchensee, Obertauern)</label>
+      <div class="seg" id="areas" role="radiogroup" aria-label="Skigebied" hidden style="margin-top:10px">
+        <label><input type="radio" name="area" id="a-main" value="main" checked><span>Snow Space</span></label>
+        <label><input type="radio" name="area" id="a-zauchensee" value="zauchensee"><span>Zauchensee</span></label>
+        <label><input type="radio" name="area" id="a-obertauern" value="obertauern"><span>Obertauern</span></label>
+      </div>
+      <p class="hint" id="travel" hidden></p>
+    </div>
+    <form id="planform" class="card">
+      <div class="seg" role="radiogroup" aria-label="Indeling">
+        <label><input type="radio" name="mode" id="m-half" value="half" checked><span>Voor- &amp; namiddag</span></label>
+        <label><input type="radio" name="mode" id="m-day" value="day"><span>Hele dag</span></label>
+      </div>
+      <div class="row" id="halfrow">
+        <label>Voormiddag<input id="kmAM" type="number" inputmode="decimal" min="2" max="60" step="1" value="15"><em>km ski</em></label>
+        <label>Namiddag<input id="kmPM" type="number" inputmode="decimal" min="2" max="60" step="1" value="12"><em>km ski</em></label>
+      </div>
+      <div class="row" id="dayrow" hidden>
+        <label>Totaal<input id="kmDay" type="number" inputmode="decimal" min="4" max="90" step="1" value="30"><em>km ski</em></label>
+      </div>
+      <div class="row">
+        <label>Start<input id="start" type="time" value="09:00"></label>
+        <label>Lunch<select id="lunch"><option value="45">45 min</option><option value="60">1 uur</option><option value="75" selected>1¼ uur</option><option value="90">1½ uur</option></select></label>
+        <label>Tempo<select id="tempo"><option value="0.8">Rustig</option><option value="1" selected>Normaal</option><option value="1.25">Sportief</option></select></label>
+      </div>
+      <div class="btns"><button type="submit" class="primary" id="go">Plan route</button><button type="button" id="again">Andere route</button></div>
+    </form>
+    <div id="result"></div>
+  </section>
+
+  <!-- KAART -->
+  <section id="v-map" class="view" hidden>
+    <div class="mapwrap">
+      <svg id="map" role="img" aria-label="Pistekaart"></svg>
+      <div class="mapctl"><button id="zin" aria-label="Inzoomen">+</button><button id="zout" aria-label="Uitzoomen">−</button><button id="zall" aria-label="Hele gebied">▢</button><button id="zme" aria-label="Mijn positie">◎</button></div>
+      <div id="sheet" class="sheet" hidden></div>
+    </div>
+  </section>
+
+  <!-- GROEP -->
+  <section id="v-group" class="view" hidden>
+    <div class="card">
+      <h2>Groep</h2>
+      <div class="row"><label>Mijn naam<input id="myname" maxlength="16" placeholder="bv. Stijn"></label>
+      <label>Kleur<select id="mycolor"></select></label></div>
+      <div class="btns"><button id="share" class="primary">Positie delen</button></div>
+      <p class="hint" id="sharehint"></p>
+    </div>
+    <div id="people"></div>
+  </section>
+
+  <!-- HUTTEN -->
+  <section id="v-huts" class="view" hidden>
+    <div class="card">
+      <label>Zoek hut of sector<input id="hq" type="search" placeholder="bv. Almstadl, Wagrain"></label>
+      <label class="chk"><input type="checkbox" id="onlyapres"> Alleen après-ski</label>
+    </div>
+    <div id="hutlist"></div>
+  </section>
+
+  <!-- VOORTGANG -->
+  <section id="v-done" class="view" hidden>
+    <div id="progress"></div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Schermen">
+  <button data-v="plan" aria-current="page">Vandaag</button>
+  <button data-v="map">Kaart</button>
+  <button data-v="group">Groep</button>
+  <button data-v="huts">Hutten</button>
+  <button data-v="done">Voortgang</button>
+</nav>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
