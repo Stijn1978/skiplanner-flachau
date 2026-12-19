@@ -1,7 +1,7 @@
 // Firebase-koppeling voor groepsposities, gedane pistes, hutten, Dorst! en kamernummers.
 // Deze gegevens zijn niet geheim: de toegang wordt geregeld door de regels in de database (zie README).
 export const firebaseConfig = {
-  apiKey: "AIzaSyA4•••••••••••••••••••••••••••••••",
+  apiKey: "AIzaSyA4lzMQK-hRBKUGwjXhLEryn3oXtBHvQ_Q",
   authDomain: "houtemse-skifreunde.firebaseapp.com",
   databaseURL: "https://houtemse-skifreunde-default-rtdb.europe-west1.firebasedatabase.app",
   projectId: "houtemse-skifreunde",
