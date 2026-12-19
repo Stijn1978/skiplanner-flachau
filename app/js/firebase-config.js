@@ -1,17 +1,14 @@
-// Firebase-koppeling voor groepsposities en gedane pistes.
-// Plak hier de gegevens uit de Firebase-console (Projectinstellingen → Jouw apps → Web-app → Config).
-// Die gegevens zijn niet geheim: de toegang wordt geregeld door de regels in de database (zie README).
-// Zolang firebaseConfig null is, werkt de app gewoon alleen op dit toestel.
-export const firebaseConfig = null;
-/* Voorbeeld:
+// Firebase-koppeling voor groepsposities, gedane pistes, hutten, Dorst! en kamernummers.
+// Deze gegevens zijn niet geheim: de toegang wordt geregeld door de regels in de database (zie README).
 export const firebaseConfig = {
-  apiKey: "AIza…",
-  authDomain: "skiplanner-flachau.firebaseapp.com",
-  databaseURL: "https://skiplanner-flachau-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "skiplanner-flachau",
-  appId: "1:…:web:…"
+  apiKey: "AIzaSyA4•••••••••••••••••••••••••••••••",
+  authDomain: "houtemse-skifreunde.firebaseapp.com",
+  databaseURL: "https://houtemse-skifreunde-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "houtemse-skifreunde",
+  storageBucket: "houtemse-skifreunde.firebasestorage.app",
+  messagingSenderId: "573028955710",
+  appId: "1:573028955710:web:15c46a0f885648b89cc36f"
 };
-*/
 
 // Groepscode: iedereen met dezelfde code ziet elkaar. Willekeurig gekozen, zodat niemand het raadt.
 export const GROUP_CODE = 'ski-e0095c557289';
