@@ -28,7 +28,7 @@ export class Group {
     if (!this.available) return false;
     try {
       this.watch = navigator.geolocation.watchPosition(p => this.onPos(p), e => this.onErr(e),
-        { enableHighAccuracy: true, maximumAge: 10_000, timeout: 30_000 });
+        { enableHighAccuracy: true, maximumAge: 3_000, timeout: 30_000 });
       return true;
     } catch (e) { this.onErr(e); return false; }
   }
@@ -42,10 +42,19 @@ export class Group {
   send(rec) { this.lastSent = Date.now(); this.sync?.sendPos(rec).catch(() => {}); }
   onPos(p) {
     this.error = null;
+    const prev = this.people.get(this.me.id);
     const rec = { id: this.me.id, name: this.me.name, color: this.me.color, lat: p.coords.latitude, lon: p.coords.longitude,
-      acc: Math.round(p.coords.accuracy), ts: Date.now(), me: true };
+      acc: Math.round(p.coords.accuracy), ts: Date.now(), me: true, heading: prev?.heading ?? null,
+      t: p.timestamp || Date.now(), speed: p.coords.speed ?? null, alt: p.coords.altitude ?? null };   // voor de statistieken
+    // richting: van de gps als die ze geeft, anders uit de vorige positie (als je minstens 8 m bewoog)
+    if (p.coords.heading != null && !isNaN(p.coords.heading) && (p.coords.speed ?? 1) > 0.5) rec.heading = p.coords.heading;
+    else if (prev) {
+      const dy = (rec.lat - prev.lat) * 111320, dx = (rec.lon - prev.lon) * 111320 * Math.cos(rec.lat * Math.PI / 180);
+      if (Math.hypot(dx, dy) > 8) rec.heading = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
+    }
     this.people.set(rec.id, rec);
-    if (this.sharing && Date.now() - this.lastSent > INTERVAL - 2000) this.send(rec);
+    const { t, speed, alt, ...pub } = rec; void t; void speed; void alt;
+    if (this.sharing && Date.now() - this.lastSent > INTERVAL - 2000) this.send(pub);
     this.onFix?.(rec);
     this.onChange?.();
   }

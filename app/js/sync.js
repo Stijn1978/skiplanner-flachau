@@ -32,14 +32,41 @@ export class Sync {
   // ----- posities -----
   async sendPos(rec) {
     if (!await this.connect()) return;
-    const { id, name, color, lat, lon, acc, ts } = rec;
-    await this.db.set(this.child('pos/' + id), { name, color, lat, lon, acc, ts });
+    const { id, name, color, lat, lon, acc, ts, heading } = rec;
+    await this.db.set(this.child('pos/' + id), { name, color, lat, lon, acc, ts, heading: heading ?? null });
   }
   async clearPos(id) { if (await this.connect()) await this.db.remove(this.child('pos/' + id)); }
   async onPeople(cb) {
     if (!await this.connect()) return;
     this.db.onValue(this.child('pos'), s => cb(s.val() || {}));
   }
+
+  // ----- hutten: bezocht + sterren, per persoon (huts/{hut}/{persoon} = { v, r, n }) -----
+  async setHut(key, who, rec) {
+    if (!await this.connect()) return;
+    const ref = this.child(`huts/${key}/${who}`);
+    await (rec ? this.db.set(ref, rec) : this.db.remove(ref));
+  }
+  async onHuts(cb) {
+    if (!await this.connect()) return;
+    this.db.onValue(this.child('huts'), s => cb(s.val() || {}));
+  }
+
+  // ----- Dorst!: drankbestelling per persoon (order/{persoon} = { n, c, items: { drank: aantal }, ts }) -----
+  async setOrder(who, rec) {
+    if (!await this.connect()) return;
+    const ref = this.child('order/' + who);
+    await (rec ? this.db.set(ref, rec) : this.db.remove(ref));
+  }
+  async clearOrders() { if (await this.connect()) await this.db.remove(this.child('order')); }
+  async onOrders(cb) {
+    if (!await this.connect()) return;
+    this.db.onValue(this.child('order'), s => cb(s.val() || {}));
+  }
+
+  // ----- kamernummers in het hotel (rooms/{persoon} = '214') -----
+  async setRoom(who, v) { if (!await this.connect()) return; const ref = this.child('rooms/' + who); await (v ? this.db.set(ref, v) : this.db.remove(ref)); }
+  async onRooms(cb) { if (!await this.connect()) return; this.db.onValue(this.child('rooms'), s => cb(s.val() || {})); }
 
   // ----- gedane pistes (per gebied, sleutel = OSM-id van de piste) -----
   async markDone(area, keys, by) {

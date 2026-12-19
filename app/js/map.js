@@ -9,13 +9,19 @@ export const proj = (lat, lon) => [(lon - 13.3) * COS * 1000, (LAT0 - lat) * 100
 const M_PER_UNIT = 111.2;
 
 // pictogrammen (in een vak van ±5 px), wit op een gekleurd rondje
-const ICON = {
+export const ICON = {
   rest: '<path d="M-3.6-4v2.6c0 .8.5 1.3 1.1 1.3s1.1-.5 1.1-1.3V-4M-2.5-4v8M1.6 4v-8c1.5.6 2.2 2.4 1.7 4.4H1.6"/>',
-  bar: '<path d="M-3.6-3.8h7.2L0 .3v3.4M-2.1 3.9h4.2"/>',
-  cafe: '<path d="M-3.8-2h5.6v2.6a2.8 2.8 0 0 1-5.6 0zM1.8-1.3h.9a1.3 1.3 0 0 1 0 2.6h-1M-3.8 4h5.6"/>',
+  bar: '<path d="M-3.4-2.6h4.6v6.4h-4.6zM1.2-1.4h1a1.4 1.4 0 0 1 1.4 1.4v1a1.4 1.4 0 0 1-1.4 1.4h-1M-3.4-2.6c0-1.4 1-1.6 1.6-1.2.4-.6 1.6-.6 2 0 .6-.3 1.2.1 1 1.2"/>',
+  park: '<path d="M0-4.8l1.5 3 3.3.5-2.4 2.3.6 3.3L0 2.7l-3 1.6.6-3.3-2.4-2.3 3.3-.5z" class="f"/>',
+  sled: '<path d="M-4.6 1.8h7.6a1.8 1.8 0 0 0 1.8-1.8M-3.2-1.6v3.4M2.2-1.6v3.4M-4-1.6h7"/>',
+  speed: '<circle cx="0" cy="1" r="3.7"/><path d="M0 1V-1.3M-1.2-4.3h2.4M0-4.3v1.6M2.9-2.4l.9-.9"/>',
+  race: '<path d="M-3 4.6V-4.6M-3-4.2h6.4L2-2.1l1.4 2.1H-3"/>',
+  apres: '<path d="M-1.6 3.2V-3.4l4.4-1.2v6.4"/><circle cx="-3" cy="3.2" r="1.5" class="f"/><circle cx="1.4" cy="1.8" r="1.5" class="f"/>',
 };
-export const hutKind = h => h.apres || h.c === 'bar' || h.c === 'club' ? 'apres' : h.c === 'cafe' ? 'cafe' : 'rest';
-export const HUT_STYLE = { rest: ['#e8890c', 'rest', 'Restaurant / hut'], apres: ['#d6246e', 'bar', 'Après-ski / bar'], cafe: ['#8a5a2b', 'cafe', 'Café'] };
+// drie soorten horeca: restaurant/hut, bar (ook café), après-ski bar
+export const hutKind = h => h.apres ? 'apres' : (h.c === 'bar' || h.c === 'club' || h.c === 'cafe') ? 'bar' : 'rest';
+export const SPECIAL_STYLE = { park: ['#7c3aed', 'Funpark / snowpark'], sled: ['#0f766e', 'Rodelbaan'], speed: ['#475569', 'Snelheidsmeting'], race: ['#1f2937', 'Wedstrijdpiste'] };
+export const HUT_STYLE = { rest: ['#e8890c', 'rest', 'Restaurant / hut'], bar: ['#168a9c', 'bar', 'Bar'], apres: ['#d6246e', 'apres', 'Après-ski bar'] };
 
 export class SkiMap {
   constructor(svg, net, { onPick } = {}) {
@@ -25,11 +31,12 @@ export class SkiMap {
     svg._map = this;
     svg.innerHTML = '';
     this.boxes = {}; this.pending = [];
-    for (const k of ['relief', 'terrain', 'base', 'refs', 'route', 'huts', 'people']) {
+    for (const k of ['relief', 'terrain', 'base', 'refs', 'fun', 'route', 'huts', 'people']) {
       const g = document.createElementNS(NS, 'g'); g.id = 'l-' + k; svg.append(g); this.layers[k] = g;
     }
     this.drawRelief();
     this.drawBase();
+    this.drawSpecials();
     this.bind();
   }
   path(pts) { return pts.map((p, i) => { const [x, y] = proj(p[0], p[1]); return (i ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2); }).join(''); }
@@ -123,11 +130,23 @@ export class SkiMap {
       { b: [-9, -9, 14 + bname.length * 6.6, 9], pr: 0, z: 0, always: true }));
     this.setLayerHtml('refs', out.join(''));
   }
-  showHuts(huts) {
+  // funparks, rodelbanen, snelheidsmeting, wedstrijdpistes
+  drawSpecials() {
+    this.setLayerHtml('fun', (this.net.specials || []).map((x, i) => {
+      const [col] = SPECIAL_STYLE[x.k] || ['#555'];
+      return this.mark(x.lat, x.lon, `<rect x="-8" y="-8" width="16" height="16" rx="4" fill="${col}" class="hutdot"/><g class="ico">${ICON[x.k] || ''}</g><text x="12" y="4" class="t-hut t-fun">${esc(x.n)}</text>`,
+        `hutm k-fun`, `data-special="${i}"`, 0, { b: [-9, -9, 9, 9], pr: 2, z: 0, always: true, layer: 'fun', name: [11, -9, 14 + x.n.length * 6.3, 7] });
+    }).join(''));
+  }
+  // info(i) → { v: bezocht, avg: gemiddelde sterren, bad: 1–2 sterren }
+  showHuts(huts, info = () => ({})) {
     this.setLayerHtml('huts', huts.map((h, i) => {
-      const k = hutKind(h), [col, ic] = HUT_STYLE[k];
-      return this.mark(h.lat, h.lon, `<circle r="7.5" fill="${col}" class="hutdot"/><g class="ico">${ICON[ic]}</g><text x="11" y="4" class="t-hut">${esc(h.n)}</text>`, `hutm k-${k}`, `data-hut="${i}"`, 0,
-        { b: [-8.5, -8.5, 8.5, 8.5], pr: 1, z: 0, always: true, layer: k, name: [10, -9, 13 + h.n.length * 6.3, 7] });
+      const k = hutKind(h), [col, ic] = HUT_STYLE[k], f = info(i) || {};
+      const stars = f.avg ? ` ★${f.avg.toFixed(1).replace('.0', '').replace('.', ',')}` : '';
+      const badge = f.v ? '<g class="visited"><circle cx="6.5" cy="-6.5" r="4.6"/><path d="M4.4-6.6l1.5 1.5 2.7-2.9"/></g>' : '';
+      const label = h.n + stars;
+      return this.mark(h.lat, h.lon, `<circle r="7.5" fill="${col}" class="hutdot"/><g class="ico">${ICON[ic]}</g>${badge}<text x="11" y="4" class="t-hut">${esc(h.n)}${stars ? `<tspan class="t-star">${stars}</tspan>` : ''}</text>`, `hutm k-${k}${f.bad ? ' bad' : ''}`, `data-hut="${i}"`, 0,
+        { b: [-8.5, -8.5, 8.5, 8.5], pr: 1, z: 0, always: true, layer: k, name: [10, -9, 13 + label.length * 6.3, 7] });
     }).join(''));
     this.rescale();
   }
@@ -147,10 +166,13 @@ export class SkiMap {
     this.progress = -1;
     if (fitTo && geom.length) this.fit(b, 0.12);
   }
-  showPeople(list) {      // [{name, lat, lon, me, color, stale}]
-    this.layers.people.innerHTML = list.map(p => this.mark(p.lat, p.lon,
-      `<circle r="9" fill="${p.color}" class="pdot"/><text x="13" y="4" class="t-person">${esc(p.name)}</text>`,
-      `person${p.stale ? ' stale' : ''}`, `data-person="${p.id}"`)).join('');
+  showPeople(list) {      // [{name, lat, lon, me, color, stale, heading}]
+    // jezelf bovenaan tekenen
+    const sorted = [...list].sort((a, b) => a.me - b.me);
+    this.layers.people.innerHTML = sorted.map(p => this.mark(p.lat, p.lon,
+      personIcon(p.color, { me: p.me, heading: p.heading }) +
+      `<text x="${p.me ? 22 : 16}" y="5" class="t-person${p.me ? ' me' : ''}">${p.me ? 'Jij bent hier' : esc(p.name)}</text>`,
+      `person${p.stale ? ' stale' : ''}${p.me ? ' isme' : ''}`, `data-person="${p.id}"`)).join('');
     this.rescale();
   }
   // gedane pistes in het groen (Set van edge-indexen)
@@ -249,10 +271,23 @@ export class SkiMap {
       if (e.type !== 'pointerup' || moved >= 6 || !this.onPick) return;
       // pointer capture maakt e.target de svg: zoek wat er echt onder de vinger ligt
       const t = document.elementFromPoint(e.clientX, e.clientY);
-      this.onPick(t?.closest?.('[data-hut],[data-person],[data-seg]')?.dataset || {});
+      this.onPick(t?.closest?.('[data-hut],[data-person],[data-special],[data-seg]')?.dataset || {});
     };
     svg.addEventListener('pointerup', end, { signal }); svg.addEventListener('pointercancel', end, { signal });
     this.ro = new ResizeObserver(() => this.view && this.rescale()); this.ro.observe(svg);
   }
+}
+// bierglas in de kleur van de persoon; jezelf groter, met pulserende ring en een pijl in je richting
+export function personIcon(color, { me = false, heading = null } = {}) {
+  const k = me ? 1.35 : 1;
+  const arrow = me && heading != null ? `<g transform="rotate(${Math.round(heading)})"><path d="M0-32L9-18H-9z" fill="${color}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g>` : '';
+  return `${me ? `<circle r="17" fill="${color}" class="halo"/><circle r="17" fill="none" stroke="${color}" stroke-width="2" opacity=".6"/>` : ''}${arrow}
+    <g transform="scale(${k})">
+      <circle r="11" fill="#fff" class="pbg"/>
+      <path d="M4-3.5h2.2a2.3 2.3 0 0 1 2.3 2.3v2.8a2.3 2.3 0 0 1-2.3 2.3H4" fill="none" stroke="${color}" stroke-width="2.2"/>
+      <path d="M-6.5-4.5h10.5v11a2 2 0 0 1-2 2h-6.5a2 2 0 0 1-2-2z" fill="${color}"/>
+      <path d="M-3.5-1.5v6.5M-.3-1.5v6.5" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>
+      <path d="M-7.3-4.2a2.6 2.6 0 0 1 2.4-3.4 2.8 2.8 0 0 1 4.5-1.1 2.8 2.8 0 0 1 4.6.9 2.3 2.3 0 0 1 .7 3.6z" fill="#fff" stroke="${color}" stroke-width="1.1"/>
+    </g>`;
 }
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

@@ -4,7 +4,7 @@ Per gebied: app/data/<id>-relief.jpg + 'relief' in de json (grenzen in lat/lon).
 Kleur naar hoogte (dal, bos, boven de boomgrens sneeuw), schaduw van het reliëf en
 hoogtelijnen per 100 m. Bron: AWS Terrain Tiles (data/dem, zie fetch_dem.py).
 
-Gebruik: python3 tools/make_basemap.py   (na fetch_labels.py, export_app.py en export_excursion.py)
+Gebruik: python3 tools/make_basemap.py   (na fetch_labels.py, make_specials.py, export_app.py en export_excursion.py)
 """
 import json, math, os
 import numpy as np
@@ -90,6 +90,8 @@ def build(aid):
     img.save(out, quality=72, optimize=True, progressive=True)
     labels = json.load(open(os.path.join(ROOT, 'data', 'labels.json')))
     net['labels'] = [l for l in labels if s <= l['lat'] <= n and w <= l['lon'] <= e]
+    specials = json.load(open(os.path.join(ROOT, 'data', 'specials.json')))   # funparks e.d. (make_specials.py)
+    net['specials'] = [x for x in specials if s <= x['lat'] <= n and w <= x['lon'] <= e]
     net['relief'] = dict(img=f'{aid}-relief.jpg', n=round(n, 6), s=round(s, 6), w=round(w, 6), e=round(e, 6))
     json.dump(net, open(path, 'w'), ensure_ascii=False, separators=(',', ':'))
     print(aid, f'{W}x{H}px', round(os.path.getsize(out) / 1024), 'KB', f'{el.min():.0f}–{el.max():.0f} m')

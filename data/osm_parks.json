@@ -1,0 +1,433 @@
+[
+ {
+  "name": null,
+  "uses": [
+   "snow_park"
+  ],
+  "lat": 47.227815129999996,
+  "lon": 13.165548699999999,
+  "diff": null,
+  "id": "0935af97645300bfd7c9721afab6aca564ef7bf2"
+ },
+ {
+  "name": "Skitour Kleinarler Hütte, Skitour Penkkopf, Rodelbahn Kleinarler Hütte, Rodelbahn Kleinarlerhütte",
+  "uses": [
+   "skitour",
+   "sled"
+  ],
+  "lat": 47.2755595,
+  "lon": 13.303515554285715,
+  "diff": "easy",
+  "id": "14df16eb3e870c2b224cfea740c603289996847c"
+ },
+ {
+  "name": "Skitour Bischofshofen-Hochkeil, Rodelbahn Mosott",
+  "uses": [
+   "skitour",
+   "sled"
+  ],
+  "lat": 47.40392959230769,
+  "lon": 13.182409494871795,
+  "diff": "easy",
+  "id": "1a9d6b0cc4cf62e716e2c71b92c2b01f7385839b"
+ },
+ {
+  "name": "Skitour Kleinarler Hütte, Skitour Penkkopf, Rodelbahn Kleinarler Hütte, Rodelbahn Kleinarlerhütte",
+  "uses": [
+   "skitour",
+   "sled"
+  ],
+  "lat": 47.27420585,
+  "lon": 13.3022146,
+  "diff": null,
+  "id": "1ac7702013cf1281c7b3db98a655b2169f3b0952"
+ },
+ {
+  "name": "Skitour Oberhahnbaum über Hotel Hahnbaum, Skitour Oberhahnbaum, Skitour Hahnbaum Zachalegg, Rodelbahn Hahnbaum",
+  "uses": [
+   "skitour",
+   "sled"
+  ],
+  "lat": 47.34908495,
+  "lon": 13.2253886,
+  "diff": "easy",
+  "id": "1d2bfd46126cb39e61934ca88b4bad1e90358c11"
+ },
+ {
+  "name": "Rodelbahn Hahnbaum",
+  "uses": [
+   "sled"
+  ],
+  "lat": 47.34793644303797,
+  "lon": 13.227421386075948,
+  "diff": null,
+  "id": "1eb196dc276e8eb6b7b717d3123aa95edfb15bbb"
+ },
+ {
+  "name": "Königslehen",
+  "uses": [
+   "sled"
+  ],
+  "lat": 47.35633384698795,
+  "lon": 13.46552581566265,
+  "diff": null,
+  "id": "25895391627d0ca4b71a178c049b683ad3fb4832"
+ },
+ {
+  "name": "Rodelbahn Ennskraxn, Rodelbahn Kleinarlerhütte",
+  "uses": [
+   "sled"
+  ],
+  "lat": 47.274743819047615,
+  "lon": 13.32909952857143,
+  "diff": "easy",
+  "id": "3797d674705dd585833c03ac699cdf2bb0fe3d66"
+ },
+ {
+  "name": "Rodelbahn Hahnbaum",
+  "uses": [
+   "sled"
+  ],
+  "lat": 47.348853463888894,
+  "lon": 13.212169977777778,
+  "diff": "intermediate",
+  "id": "381741d3e802060f2367c9f3eab3b6667a3b91cb"
+ },
+ {
+  "name": "Rodelbahn Kleinarler Hütte",
+  "uses": [
+   "sled"
+  ],
+  "lat": 47.26713376666667,
+  "lon": 13.289537355555556,
+  "diff": null,
+  "id": "3d30437fb262495dd0ca3091e6ec8c1e7fc39149"
+ },
+ {
+  "name": "Skitour Kleinarler Hütte, Skitour Penkkopf, Rodelbahn Kleinarler Hütte, Rodelbahn Kleinarlerhütte",
+  "uses": [
+   "skitour",
+   "sled"
+  ],
+  "lat": 47.27085898612099,
+  "lon": 13.294387014590747,
+  "diff": "easy",
+  "id": "40e881217e056dc61e0f9911c01aad7b59a43a8b"
+ },
+ {
+  "name": "Rodelbahn Lammwirt",
+  "uses": [
+   "sled"
+  ],
+  "lat": 47.23081644082569,
+  "lon": 13.226452036697248,
+  "diff": null,
+  "id": "45cdb097d423bc3195afad43080e60e8f806c45d"
+ },
+ {
+  "name": "The Spot",
+  "uses": [
+   "snow_park"
+  ],
+  "lat": 47.254483807142854,
+  "lon": 13.530977314285716,
+  "diff": null,
+  "id": "4e58d436a97ed7fdfd6c113a146ec88aec1e0b0c"
+ },
+ {
+  "name": "betterpark-Alpendorf",
+  "uses": [
+   "snow_park"
+  ],
+  "lat": 47.30216352857143,
+  "lon": 13.241257976190477,
+  "diff": null,
+  "id": "52698ad14a2ac666a79c5ecc3f7f6b97e5b93f68"
+ },
+ {
+  "name": "The Spot",
+  "uses": [
+   "snow_park"
+  ],
+  "lat": 47.252783021052636,
+  "lon": 13.535454863157895,
+  "diff": null,
+  "id": "57122f0a5b337f33d657e4e0310c60b20a0cd597"
+ },
+ {
+  "name": "Skitour Steckn'riedl, Rodelbahn Ennskraxn, Rodelbahn Kleinarlerhütte",
+  "uses": [
+   "skitour",
+   "sled"
+  ],
+  "lat": 47.274524880281696,
+  "lon": 13.32723960140845,
+  "diff": "easy",
+  "id": "5ce6bf516b2ce274a12d551d379c396369c7980c"
+ },
+ {
+  "name": "Skitour Kleinarler Hütte, Skitour Penkkopf, Rodelbahn Kleinarler Hütte, Rodelbahn Kleinarlerhütte",
+  "uses": [
+   "skitour",
+   "sled"
+  ],
+  "lat": 47.27810736041667,
+  "lon": 13.3074750875,
+  "diff": "easy",
+  "id": "6bca9d0ca965f7df55475eeed246f883b746b7b1"
+ },
+ {
+  "name": "Rodelbahn Hahnbaum",
+  "uses": [
+   "sled"
+  ],
+  "lat": 47.346311549411766,
+  "lon": 13.221451452941174,
+  "diff": null,
+  "id": "71307f7ebbe8abdc22385be1f918614e8259e3d5"
+ },
+ {
+  "name": "Rodelbahn Bifang",
+  "uses": [
+   "sled"
+  ],
+  "lat": 47.35452243333333,
+  "lon": 13.436889241666668,
+  "diff": "easy",
+  "id": "7389e6a851966ed0d313fe1e877c4b65291b9065"
+ },
+ {
+  "name": null,
+  "uses": [
+   "snow_park"
+  ],
+  "lat": 47.300723500000004,
+  "lon": 13.35916963076923,
+  "diff": null,
+  "id": "7c9b42dbcc41b62952c750cac4d29b99049962ed"
+ },
+ {
+  "name": "Rodelbahn Lammwirt",
+  "uses": [
+   "sled"
+  ],
+  "lat": 47.23577789090909,
+  "lon": 13.231863027272727,
+  "diff": null,
+  "id": "8a8599f8a9c0e2bcea7b01fe9ca59d75dc94b7e2"
+ },
+ {
+  "name": "Rodelbahn Bifang",
+  "uses": [
+   "sled"
+  ],
+  "lat": 47.35848562370371,
+  "lon": 13.435549101481481,
+  "diff": "easy",
+  "id": "8bb136522a6174d9923026455d7391b6cc2ee4a1"
+ },
+ {
+  "name": "Rodelbahn Hahnbaum",
+  "uses": [
+   "sled"
+  ],
+  "lat": 47.351810572000005,
+  "lon": 13.208493808,
+  "diff": null,
+  "id": "8c2c9c5ea15415ba77bb258241bb2bbaaa003408"
+ },
+ {
+  "name": "Absolut Park",
+  "uses": [
+   "snow_park"
+  ],
+  "lat": 47.303319941666665,
+  "lon": 13.351996908333334,
+  "diff": null,
+  "id": "8e7e68723d51430a9ffcf525a054c485e89e6f17"
+ },
+ {
+  "name": "Rodelbahn Lammwirt",
+  "uses": [
+   "sled"
+  ],
+  "lat": 47.234706060606065,
+  "lon": 13.230514409090908,
+  "diff": null,
+  "id": "9157c5f166ac16e13dc0bed6915e70a1f171c837"
+ },
+ {
+  "name": "Rodelbahn Mosott",
+  "uses": [
+   "sled"
+  ],
+  "lat": 47.40230683125,
+  "lon": 13.1827646125,
+  "diff": "easy",
+  "id": "92a926e0c896f5005b25c470650d0f30a2554540"
+ },
+ {
+  "name": "Rodelbahn Kreistenhütte, Skitour Alpendorf Kreisten I",
+  "uses": [
+   "sled",
+   "skitour"
+  ],
+  "lat": 47.324360154736844,
+  "lon": 13.221916713157896,
+  "diff": null,
+  "id": "9a18e5770fc932798edc1b3c8f1f405147389af2"
+ },
+ {
+  "name": "Rodelbahn Mosott",
+  "uses": [
+   "sled"
+  ],
+  "lat": 47.40240626071428,
+  "lon": 13.174598889285715,
+  "diff": "easy",
+  "id": "a19db9578a42057eb7ca53a8f7c85fabc97c8330"
+ },
+ {
+  "name": null,
+  "uses": [
+   "snow_park"
+  ],
+  "lat": 47.22927506,
+  "lon": 13.166793626666667,
+  "diff": null,
+  "id": "a5b95e09fc87b3978241ac2142bb2d1fd4cccde7"
+ },
+ {
+  "name": "Rodelbahn Kreistenhütte, Skitour Alpendorf Kreisten I",
+  "uses": [
+   "sled",
+   "skitour"
+  ],
+  "lat": 47.33081967692307,
+  "lon": 13.208961938461538,
+  "diff": "intermediate",
+  "id": "c2855d6563e79de86a04ef901e21c82b311be209"
+ },
+ {
+  "name": "Rodelbahn Kleinarler Hütte, Rodelbahn Kleinarlerhütte",
+  "uses": [
+   "sled"
+  ],
+  "lat": 47.27979546836735,
+  "lon": 13.312143125510206,
+  "diff": null,
+  "id": "ca1bfd8c41ae822426aa637a5e6ed2afc66b8646"
+ },
+ {
+  "name": null,
+  "uses": [
+   "snow_park"
+  ],
+  "lat": 47.30324185,
+  "lon": 13.349488391666666,
+  "diff": null,
+  "id": "cbc17881674f58abda1afd050becc20c39eb9a89"
+ },
+ {
+  "name": "Rodelbahn Kleinarlerhütte",
+  "uses": [
+   "sled"
+  ],
+  "lat": 47.27424763333334,
+  "lon": 13.3021928,
+  "diff": null,
+  "id": "cd10dd83b5a1c2ea24423f0fe2c9b4e613033684"
+ },
+ {
+  "name": "The Spot",
+  "uses": [
+   "snow_park"
+  ],
+  "lat": 47.252821218181815,
+  "lon": 13.528785581818182,
+  "diff": null,
+  "id": "ceb3ec7a614dc0f0f40e8debb39bb1a6bc9e0957"
+ },
+ {
+  "name": "Skitour Gernkogel, Rodelbahn Kreistenhütte, Skitour Alpendorf Kreisten I",
+  "uses": [
+   "skitour",
+   "sled"
+  ],
+  "lat": 47.32028506666666,
+  "lon": 13.220890166666665,
+  "diff": "intermediate",
+  "id": "d00264ea87671aaf7350f7536e373e500107ef80"
+ },
+ {
+  "name": null,
+  "uses": [
+   "snow_park"
+  ],
+  "lat": 47.30051998333334,
+  "lon": 13.359739316666667,
+  "diff": null,
+  "id": "d090ff6cce234bc9d613a6a36b89fdda7099c277"
+ },
+ {
+  "name": "Rodelbahn Alpendorf",
+  "uses": [
+   "sled"
+  ],
+  "lat": 47.319484429000006,
+  "lon": 13.199195445,
+  "diff": null,
+  "id": "d19239b54b9289e0b7bef1ab89fd11d16b1d311c"
+ },
+ {
+  "name": null,
+  "uses": [
+   "snow_park"
+  ],
+  "lat": 47.301797300000004,
+  "lon": 13.356966700000001,
+  "diff": null,
+  "id": "d406d51db9c73e8fc8f85f8a7a95bc7127f1f46f"
+ },
+ {
+  "name": null,
+  "uses": [
+   "snow_park"
+  ],
+  "lat": 47.294989944444445,
+  "lon": 13.347608255555555,
+  "diff": null,
+  "id": "e1e788079374d446f0c045d75904b8449a88736d"
+ },
+ {
+  "name": null,
+  "uses": [
+   "sled"
+  ],
+  "lat": 47.408141276923075,
+  "lon": 13.211457,
+  "diff": null,
+  "id": "e1ecd74efda083dac0fe65ebfba6b0c419146361"
+ },
+ {
+  "name": "Skitour Kleinarler Hütte, Skitour Penkkopf, Rodelbahn Kleinarler Hütte, Rodelbahn Kleinarlerhütte",
+  "uses": [
+   "skitour",
+   "sled"
+  ],
+  "lat": 47.276441425,
+  "lon": 13.305601875,
+  "diff": "easy",
+  "id": "fca1620e829dd3d79c63bd15870b898a02930d48"
+ },
+ {
+  "name": "Königslehen",
+  "uses": [
+   "sled"
+  ],
+  "lat": 47.36698213030303,
+  "lon": 13.470644186363636,
+  "diff": null,
+  "id": "fe7cf7f8c5421299c1d000a66afdfd74730d4275"
+ }
+]

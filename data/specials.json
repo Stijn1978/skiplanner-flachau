@@ -1,0 +1,170 @@
+[
+ {
+  "k": "park",
+  "n": "Snowpark",
+  "lat": 47.228545,
+  "lon": 13.166171,
+  "info": "Funpark / snowpark: schansen, rails en boxen"
+ },
+ {
+  "k": "park",
+  "n": "The Spot",
+  "lat": 47.253363,
+  "lon": 13.531739,
+  "info": "Funpark / snowpark: schansen, rails en boxen"
+ },
+ {
+  "k": "park",
+  "n": "betterpark-Alpendorf",
+  "lat": 47.302164,
+  "lon": 13.241258,
+  "info": "Funpark / snowpark: schansen, rails en boxen"
+ },
+ {
+  "k": "park",
+  "n": "Absolut Park",
+  "lat": 47.30332,
+  "lon": 13.351997,
+  "info": "Funpark / snowpark: schansen, rails en boxen"
+ },
+ {
+  "k": "park",
+  "n": "Snowpark",
+  "lat": 47.29499,
+  "lon": 13.347608,
+  "info": "Funpark / snowpark: schansen, rails en boxen"
+ },
+ {
+  "k": "sled",
+  "n": "Rodelbahn Kleinarler Hütte",
+  "lat": 47.275559,
+  "lon": 13.303516,
+  "info": "Rodelbaan (met de slee, apart van de pistes)"
+ },
+ {
+  "k": "sled",
+  "n": "Rodelbahn Mosott",
+  "lat": 47.40393,
+  "lon": 13.182409,
+  "info": "Rodelbaan (met de slee, apart van de pistes)"
+ },
+ {
+  "k": "sled",
+  "n": "Rodelbahn Hahnbaum",
+  "lat": 47.349085,
+  "lon": 13.225389,
+  "info": "Rodelbaan (met de slee, apart van de pistes)"
+ },
+ {
+  "k": "sled",
+  "n": "Königslehen",
+  "lat": 47.356334,
+  "lon": 13.465526,
+  "info": "Rodelbaan (met de slee, apart van de pistes)"
+ },
+ {
+  "k": "sled",
+  "n": "Rodelbahn Ennskraxn",
+  "lat": 47.274744,
+  "lon": 13.3291,
+  "info": "Rodelbaan (met de slee, apart van de pistes)"
+ },
+ {
+  "k": "sled",
+  "n": "Rodelbahn Lammwirt",
+  "lat": 47.230816,
+  "lon": 13.226452,
+  "info": "Rodelbaan (met de slee, apart van de pistes)"
+ },
+ {
+  "k": "sled",
+  "n": "Rodelbahn Bifang",
+  "lat": 47.354522,
+  "lon": 13.436889,
+  "info": "Rodelbaan (met de slee, apart van de pistes)"
+ },
+ {
+  "k": "sled",
+  "n": "Rodelbahn Kreistenhütte",
+  "lat": 47.32436,
+  "lon": 13.221917,
+  "info": "Rodelbaan (met de slee, apart van de pistes)"
+ },
+ {
+  "k": "sled",
+  "n": "Rodelbahn Kleinarlerhütte",
+  "lat": 47.274248,
+  "lon": 13.302193,
+  "info": "Rodelbaan (met de slee, apart van de pistes)"
+ },
+ {
+  "k": "sled",
+  "n": "Rodelbahn Alpendorf",
+  "lat": 47.319484,
+  "lon": 13.199195,
+  "info": "Rodelbaan (met de slee, apart van de pistes)"
+ },
+ {
+  "k": "sled",
+  "n": "Rodelbaan",
+  "lat": 47.408141,
+  "lon": 13.211457,
+  "info": "Rodelbaan (met de slee, apart van de pistes)"
+ },
+ {
+  "k": "race",
+  "n": "Vordere Widmoos - FIS Strecke",
+  "lat": 47.335977,
+  "lon": 13.316657,
+  "info": "Wedstrijdpiste (Weltcup / FIS)"
+ },
+ {
+  "k": "speed",
+  "n": "Zeitmessstrecke",
+  "lat": 47.353754,
+  "lon": 13.381497,
+  "info": "Snelheidsmeting: meet hoe snel je gaat"
+ },
+ {
+  "k": "race",
+  "n": "Hermann Maier Weltcupstrecke",
+  "lat": 47.340997,
+  "lon": 13.380757,
+  "info": "Wedstrijdpiste (Weltcup / FIS)"
+ },
+ {
+  "k": "race",
+  "n": "Gamskogel Weltcup-Abfahrt oberer Teil",
+  "lat": 47.279106,
+  "lon": 13.441747,
+  "info": "Wedstrijdpiste (Weltcup / FIS)"
+ },
+ {
+  "k": "race",
+  "n": "FIS-Hochbifang",
+  "lat": 47.354001,
+  "lon": 13.440745,
+  "info": "Wedstrijdpiste (Weltcup / FIS)"
+ },
+ {
+  "k": "race",
+  "n": "Gamskogel Weltcup-Abfahrt (Kälberloch)",
+  "lat": 47.28723,
+  "lon": 13.448389,
+  "info": "Wedstrijdpiste (Weltcup / FIS)"
+ },
+ {
+  "k": "race",
+  "n": "FIS-Standard",
+  "lat": 47.361417,
+  "lon": 13.454487,
+  "info": "Wedstrijdpiste (Weltcup / FIS)"
+ },
+ {
+  "k": "speed",
+  "n": "Speed Check",
+  "lat": 47.310122,
+  "lon": 13.228311,
+  "info": "Snelheidsmeting: meet hoe snel je gaat"
+ }
+]

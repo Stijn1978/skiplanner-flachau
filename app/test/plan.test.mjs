@@ -48,3 +48,56 @@ if (R.am.t1 < 12 * 3600 || R.am.t1 > 13 * 3600 + 60) throw new Error('dagritme: 
 const N = P.planDay({ kmAM: 15, kmPM: 12, black: 'none', done: new Set(), seed: 4 });
 if (N.blackKm > 0.6) throw new Error('zonder zwart toch ' + N.blackKm + ' km zwart');
 console.log('OK uitstap');
+
+// huttentocht: binnen de km, meerdere stops, lunch rond 13:00, vermeden hutten nooit
+const CR = P.planCrawl({ km: 15, stopMin: 20 });
+console.log(`\nHuttentocht 15 km: ski ${CR.km.toFixed(1)} km · ${CR.stops.length} stops + après ${CR.apres?.n} · einde ${fromSec(CR.am.t1)}`);
+console.log('  ' + CR.stops.map(s => fromSec(s.t0) + ' ' + s.hut.n + (s.lunch ? ' (lunch)' : '')).join(' | '));
+if (CR.km > 15 * 1.1) throw new Error('huttentocht: te veel km');
+if (CR.stops.length < 8) throw new Error('huttentocht: te weinig stops');
+const ls = CR.stops.find(s => s.lunch);
+if (!ls || ls.t0 < 12 * 3600 || ls.t0 > 14 * 3600) throw new Error('huttentocht: geen lunch rond 13:00');
+P.avoid = new Set(CR.stops.slice(0, 4).map(s => s.hut));
+const C2 = P.planCrawl({ km: 15 }), D2 = P.planDay({ kmAM: 15, kmPM: 12, done: new Set() });
+const used = [...C2.stops.map(s => s.hut), C2.apres, D2.lunch, D2.apres, ...D2.am.pauses.map(p => p.hut), ...D2.pm.pauses.map(p => p.hut)];
+if (used.some(h => P.avoid.has(h))) throw new Error('vermeden hut toch ingepland');
+P.avoid = new Set();
+console.log('OK huttentocht');
+
+// slecht weer: hoge pistes mijden
+P.lowMode = true;
+const W = P.planDay({ kmAM: 12, kmPM: 10, done: new Set(), seed: 5 });
+const hi = [...W.am.steps, ...W.pm.steps].filter(s => P.isPiste(s.ei) && Math.max(P.net.nodes[s.a][2], P.net.nodes[s.b][2]) > P.highEle).reduce((a, s) => a + P.net.segs[s.si][3], 0) / 1000;
+P.lowMode = false;
+const W0 = P.planDay({ kmAM: 12, kmPM: 10, done: new Set(), seed: 5 });
+const hi0 = [...W0.am.steps, ...W0.pm.steps].filter(s => P.isPiste(s.ei) && Math.max(P.net.nodes[s.a][2], P.net.nodes[s.b][2]) > P.highEle).reduce((a, s) => a + P.net.segs[s.si][3], 0) / 1000;
+console.log(`\nSlecht weer (grens ${P.highEle} m): ${hi.toFixed(1)} km hoog (normaal ${hi0.toFixed(1)} km), totaal ${W.km.toFixed(1)} km`);
+if (hi > hi0 * 0.8) throw new Error('slecht weer: niet lager gepland');
+console.log('OK weer');
+
+// statistieken: een gesimuleerd gps-spoor langs een geplande dag (1 fix per seconde, met wat ruis)
+import { Tracker, emptyDay, summary } from '../js/stats.js';
+{
+  const T = new Tracker(net), day = emptyDay(), D = P.planDay({ kmAM: 12, kmPM: 10, done: new Set(), seed: 2 });
+  const steps = [...D.am.steps, ...D.pm.steps], base = Date.UTC(2027, 0, 25) - 3600e3;   // 0:00 lokale tijd (CET)
+  let rnd = 7; const noise = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647 - 0.5) * 0.00006;
+  let last = null;
+  for (const st of steps) {
+    const path = P.net.segs[st.si][5] || [st.a, st.b];
+    const pts = path[0] === st.a ? path : [...path].reverse();
+    if (last && st.t0 > last.t + 1) for (let t = last.t + 1; t < st.t0; t++) T.add({ lat: last.la + noise(), lon: last.lo + noise(), acc: 8, t: base + t * 1000, speed: 0 }, day);
+    const dur = Math.max(1, st.t1 - st.t0);
+    for (let t = 0; t < dur; t++) {
+      const f = t / dur * (pts.length - 1), i = Math.min(Math.floor(f), pts.length - 2), r = f - i;
+      const [a1, o1] = P.net.nodes[pts[i]], [a2, o2] = P.net.nodes[pts[i + 1] ?? pts[i]];
+      T.add({ lat: a1 + (a2 - a1) * r + noise(), lon: o1 + (o2 - o1) * r + noise(), acc: 8, t: base + (st.t0 + t) * 1000, speed: null }, day);
+    }
+    const [la, lo] = P.net.nodes[pts[pts.length - 1]]; last = { la, lo, t: st.t1 };
+  }
+  const s = summary(day), ref = P.summarize(steps);
+  console.log(`\nStatistiek: ski ${s.skiKm} km (plan ${ref.skiKm.toFixed(1)}), lift ${s.liftKm} km (plan ${ref.liftKm.toFixed(1)}), ${s.downM} hm, ${s.runs} afdalingen, max ${s.maxKmh} km/u, gem. ${s.avgKmh}, ski ${s.skiMin} min, lift ${s.liftMin}, pauze ${s.pauseMin}, eerste lift ${Math.floor(s.firstLift / 60)}:${String(s.firstLift % 60).padStart(2, '0')}, snelste: ${s.best?.name} ${s.best?.kmh} km/u`);
+  if (Math.abs(s.skiKm - ref.skiKm) > ref.skiKm * 0.3) throw new Error('statistiek: ski-km wijkt te veel af');
+  if (Math.abs(s.liftKm - ref.liftKm) > ref.liftKm * 0.3) throw new Error('statistiek: lift-km wijkt te veel af');
+  if (s.runs < 5) throw new Error('statistiek: te weinig afdalingen');
+  console.log('OK statistiek');
+}

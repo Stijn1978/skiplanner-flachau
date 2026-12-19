@@ -22,7 +22,9 @@ python3 tools/export_app.py      # compact netwerk voor de app -> app/data/net.j
 python3 tools/build_network.py obertauern   # uitstapgebied Obertauern (data in data/obertauern/)
 python3 tools/export_excursion.py           # uitstapdagen -> app/data/zauchensee.json, obertauern.json
 python3 tools/fetch_labels.py    # bergtoppen en dorpen -> data/labels.json
-python3 tools/make_basemap.py    # reliëfkaart + labels -> app/data/*-relief.jpg (na de exports)
+python3 tools/make_specials.py   # funparks, rodelbanen, snelheidsmeting, wedstrijdpistes -> data/specials.json
+python3 tools/make_basemap.py    # reliëfkaart + labels + specials -> app/data/*-relief.jpg (na de exports)
+python3 tools/encrypt_team.py    # leden (private/members.json + groep.webp) -> app/data/team.enc (versleuteld)
 node app/test/plan.test.mjs      # routeplanner testen (3 gesimuleerde dagen)
 ```
 
@@ -42,6 +44,20 @@ Hoe verder je inzoomt, hoe meer labels er verschijnen (pistenummers, liftnamen, 
 ## Uitstapdagen
 
 Zauchensee–Flachauwinkl (start dalstation Highliner I) en Obertauern (start Zentralbahn). In de app aan/uit te zetten via "Uitstapdagen tonen"; voortgang wordt per gebied apart bewaard.
+
+## Van en naar het hotel
+- Elke dag start in het hotel: het veld **Vertrek hotel** is het uur waarop je buiten stapt.
+- Snow Space: ±150 m te voet naar starjet 1 (±4 min), ook terug.
+- Zauchensee: auto ±15 min (±11 km) naar de Highliner I in Flachauwinkl, plus ±15 min parkeren en skischoenen. Terug ±25 min.
+- Obertauern: auto ±45 min (±40 km, via Radstadt en de B99) naar de Zentralbahn, plus ±15 min. Terug ±55 min.
+- De dagplanning toont een regel *Vertrek hotel* en een regel *Terug naar het hotel* met het aankomstuur. Bij een uitstap staan er knoppen voor de route in Google Maps. Met après-ski rekent de app ±1 uur extra.
+- De tijden staan in `ACCESS` bovenaan het deel *skigebieden* in `app/js/app.js`.
+
+## SOS en hotel
+- Tab **SOS**: noodnummers per soort probleem (ongeval, politie en brandweer, dokter, schade en verlies), elk met een knop om meteen te bellen.
+- *Waar ben ik?* toont je gps-positie met de dichtstbijzijnde piste, lift en hut, plus een Duitse zin om voor te lezen aan de hulpdienst. Met de knop deel je je locatie.
+- Hotelkaart: adres, receptie bellen, route, website en *Ski naar het hotel*. Per persoon kun je een kamernummer invullen; dat wordt gedeeld via Firebase (`rooms`) en staat ook in de ledenlijst.
+- Verder: je eigen reisverzekering (alleen op dit toestel) en de leden met telefoon en bloedgroep.
 
 ## Routeplanner (`app/js/planner.js`)
 
@@ -71,6 +87,57 @@ Zauchensee–Flachauwinkl (start dalstation Highliner I) en Obertauern (start Ze
 - Een piste waarvan je 80 % hebt afgelegd, wordt automatisch afgevinkt.
 - Gedane pistes zijn groen op de kaart. Tik op een piste om ze zelf aan of uit te vinken.
 - Het plan van vandaag blijft bewaard als je de app sluit.
+- **Bijsturen:** lopen jullie 20 min of meer voor of achter op het schema, dan stelt de app voor de rest van de route aan te passen (minder of meer km; lunch en einde blijven). Maximaal 3 voorstellen per dag, minstens 45 min ertussen. Aanpassingen blijven bewaard.
+- Geplande stops (pauze, lunch, après) worden automatisch als *bezocht* gemarkeerd.
+
+## Weer
+
+Kaart *Weer* bovenaan *Vandaag*: Open-Meteo (gratis, zonder sleutel), dal en top van het gebied, 16 dagen vooruit, op de gsm bewaard en elk uur ververst.
+Temperatuur, wind en rukwind boven, zicht, verse sneeuw (24 u) en zon. Bij rukwind ≥ 60 km/u of ≥ 3 uur mist boven houdt de planner de route lager
+(pistes en liften boven ±55 % tussen dal en top worden gemeden; in Flachau ±1500 m). Uit te zetten met het vinkje in de weerkaart.
+
+## Statistieken en badges (tab Voortgang)
+
+- **Mijn skidag:** de app neemt je gps-spoor op (schakelaar *Mijn skidag opnemen*) en rekent: km afdaling en lift, hoogtemeters, afdalingen,
+  topsnelheid, gemiddelde snelheid, tijd skiën/lift/pauze, eerste lift, snelste afdaling (met pistenaam). Per dag en voor de hele week.
+  Alleen zolang de app open is: cijfers van je horloge kan je zelf invullen (die gaan voor). Persoonlijk: niet gedeeld, geen klassement.
+- **Badges:** 15 uitdagingen (Hermann Maier, alle zwarte pistes, huttenkoning, 100 km/u, 5 000 hm op een dag…) met voortgangsbalk.
+
+## Horloge (Apple Watch, Garmin, Huawei)
+
+- **Naar horloge (GPX)** bij het dagplan: de route van vandaag als GPX (spoor + punten bij elke lift, piste en hut, met geplande tijd).
+  Garmin: openen in Garmin Connect → *Koersen* → naar het horloge sturen; het horloge navigeert langs de route.
+  Apple Watch: via een horloge-app die GPX-routes kan volgen (bv. WorkOutDoors). Huawei: in Huawei Health bij modellen die route-import kennen.
+- Tijdens **volg de route** geeft de app een melding bij elke nieuwe lift of piste ("Volgende: Lift starjet 2"); de gsm stuurt meldingen door naar het horloge.
+  Beperking: een web-app krijgt alleen gps en meldingen zolang ze open is (vooral op iPhone).
+
+## Dorst!
+
+Tab om samen een rondje te bestellen. Eén persoon kan voor iedereen invullen: kies bovenaan een lid (of *+ iemand*) en tik + / − bij de dranken
+(bier, radler, Weißbier groot/klein, Williams, Jagatee, Bombardino, schnaps, koffie, frisdrank, wijn…). Bovenaan staat het totaal om voor te lezen aan de ober,
+met de bierglazen van wie wat wil. *Geleverd: nieuwe ronde* wist de bestelling (alles uit de pot, dus geen afrekening per persoon). Gedeeld via Firebase (`groups/{code}/order`), anders op de gsm zelf.
+
+## Huttentocht
+
+Vierde modus in de planner: zoveel mogelijk hutten en bars op één dag binnen het aantal km afdaling dat je opgeeft (liften tellen niet mee).
+Elke stop duurt 10–30 min; rond de lunch wordt één restaurant de lunchstop. Einde in een après-ski (zonder lift naar het hotel) of aan het hotel.
+Hutten waar de groep al was, komen minder snel aan bod.
+
+## Hutten: bezocht en sterren
+
+Tik op een hut (kaart, hutlijst of dagverloop): *We zijn hier geweest* en 1–5 sterren per persoon. Op de kaart: groen vinkje = bezocht, ★ = gemiddelde.
+Gemiddeld 1 of 2 sterren: de planner slaat die hut voortaan over (lunch, pauze, après-ski, huttentocht). Gedeeld via Firebase (`groups/{code}/huts`).
+
+## Kaart: speciale plekken
+
+Funparks, rodelbanen, snelheidsmeting en wedstrijdpistes (paarse/donkere vierkantjes), aan/uit via de legende. Knop 🏠 = snelste weg naar het hotel.
+
+## Leden (Houtemse Ski-Freunde)
+
+De ledenlijst (naam, telefoon, bloedgroep, groepsfoto) staat **versleuteld** in `app/data/team.enc` (AES-GCM, PBKDF2-SHA256, 600 000 rondes).
+De bron staat in `private/` en gaat nooit naar GitHub (zie `.gitignore`). In de app: tab *Groep* → groepswachtwoord → *Dit ben ik*.
+Dan heb je je naam en vaste bierglaskleur; de lijst toont wie zijn positie deelt, met *Bel* en *Ski naar*, plus 112 / 140 (bergredding).
+Lid wijzigen: `private/members.json` aanpassen en `python3 tools/encrypt_team.py` opnieuw draaien.
 
 ## Groep delen (Firebase)
 

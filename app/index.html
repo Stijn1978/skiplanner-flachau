@@ -23,6 +23,7 @@
 <main>
   <!-- VANDAAG -->
   <section id="v-plan" class="view">
+    <div class="card wx" id="wx"></div>
     <div class="card">
       <label class="chk"><input type="checkbox" id="exc"> Uitstapdagen tonen (Zauchensee, Obertauern)</label>
       <div class="seg" id="areas" role="radiogroup" aria-label="Skigebied" hidden style="margin-top:10px">
@@ -37,6 +38,7 @@
         <label><input type="radio" name="mode" id="m-half" value="half" checked><span>Voor- &amp; namiddag</span></label>
         <label><input type="radio" name="mode" id="m-day" value="day"><span>Hele dag</span></label>
         <label><input type="radio" name="mode" id="m-fill" value="fill"><span>Dagritme</span></label>
+        <label><input type="radio" name="mode" id="m-crawl" value="crawl"><span>Huttentocht</span></label>
       </div>
       <div class="row" id="halfrow">
         <label>Voormiddag<input id="kmAM" type="number" inputmode="decimal" min="2" max="60" step="1" value="15"><em>km afdaling</em></label>
@@ -45,6 +47,11 @@
       <div class="row" id="dayrow" hidden>
         <label>Totaal<input id="kmDay" type="number" inputmode="decimal" min="4" max="90" step="1" value="30"><em>km afdaling</em></label>
       </div>
+      <div class="row" id="crawlrow" hidden>
+        <label>Skiën<input id="kmCrawl" type="number" inputmode="decimal" min="3" max="60" step="1" value="15"><em>km afdaling</em></label>
+        <label>Per hut<select id="stop"><option value="10">10 min</option><option value="15">15 min</option><option value="20" selected>20 min</option><option value="30">30 min</option></select></label>
+      </div>
+      <p class="hint" id="crawlhint" hidden>Zoveel mogelijk hutten en bars op één dag, binnen de km die jullie willen skiën. Liften tellen niet mee. Rond de lunch wordt één stop een restaurant voor de lunch. Hutten met 1 of 2 sterren worden overgeslagen.</p>
       <p class="hint" id="fillhint" hidden>De planner vult de tijd: skiën vanaf de start tot de lunch, en na de lunch tot het einde van de dag, met een pauze om de ±75 minuten.</p>
       <div class="row">
         <div class="field"><span class="flabel">Einde van de dag</span>
@@ -52,13 +59,14 @@
             <label><input type="radio" name="end" id="e-apres" value="apres" checked><span>Après-ski</span></label>
             <label><input type="radio" name="end" id="e-hotel" value="hotel"><span>Hotel</span></label>
           </div>
+          <em class="fnote">Après-ski: altijd een bar van waaruit je zonder lift naar het hotel skiet.</em>
         </div>
         <label>Zwarte pistes<select id="black"><option value="none">Geen</option><option value="some" selected>Af en toe</option><option value="more">Graag</option></select></label>
       </div>
       <details class="more">
         <summary>Dagritme en tempo</summary>
         <div class="row">
-          <label>Start<input id="start" type="time" value="09:00"></label>
+          <label>Vertrek hotel<input id="start" type="time" value="09:00"></label>
           <label>Lunch om<input id="lunchAt" type="time" value="13:00"></label>
           <label>Lunch<select id="lunch"><option value="45">45 min</option><option value="60" selected>1 uur</option><option value="75">1¼ uur</option><option value="90">1½ uur</option></select></label>
         </div>
@@ -87,13 +95,14 @@
           <div class="lgk"><i style="background:var(--lift);height:2px"></i>Lift</div>
           <label><input type="checkbox" data-layer="done" checked><i style="background:var(--green)"></i>Gedane pistes (groen)</label>
           <label><input type="checkbox" data-layer="rest" checked><i class="dotk" style="background:#e8890c"></i>Restaurants &amp; hutten</label>
-          <label><input type="checkbox" data-layer="apres" checked><i class="dotk" style="background:#d6246e"></i>Après-ski &amp; bars</label>
-          <label><input type="checkbox" data-layer="cafe" checked><i class="dotk" style="background:#8a5a2b"></i>Cafés</label>
+          <label><input type="checkbox" data-layer="bar" checked><i class="dotk" style="background:#168a9c"></i>Bars</label>
+          <label><input type="checkbox" data-layer="apres" checked><i class="dotk" style="background:#d6246e"></i>Après-ski bars</label>
+          <label><input type="checkbox" data-layer="fun" checked><i class="dotk" style="background:#7c3aed"></i>Funparks &amp; speciaal</label>
           <label><input type="checkbox" data-layer="refs" checked>Pistenummers &amp; liftnamen</label>
           <label><input type="checkbox" data-layer="relief" checked>Bergen (reliëf)</label>
         </div>
       </details>
-      <div class="mapctl"><button id="zin" aria-label="Inzoomen">+</button><button id="zout" aria-label="Uitzoomen">−</button><button id="zall" aria-label="Hele gebied">▢</button><button id="zme" aria-label="Mijn positie">◎</button></div>
+      <div class="mapctl"><button id="zin" aria-label="Inzoomen">+</button><button id="zout" aria-label="Uitzoomen">−</button><button id="zall" aria-label="Hele gebied">▢</button><button id="zme" aria-label="Mijn positie">◎</button><button id="zhome" class="home" aria-label="Snelste weg naar het hotel" title="Snelste weg naar het hotel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.8V20h4.5v-5.5h4V20h4.5V9.8"/></svg></button></div>
       <div id="followbar" class="followbar" hidden></div>
       <div id="sheet" class="sheet" hidden></div>
     </div>
@@ -101,9 +110,11 @@
 
   <!-- GROEP -->
   <section id="v-group" class="view" hidden>
+    <div id="team" class="card"></div>
     <div class="card">
-      <h2>Groep</h2>
-      <div class="row"><label>Mijn naam<input id="myname" maxlength="16" placeholder="bv. Stijn"></label>
+      <h2>Mijn positie</h2>
+      <p class="meline" id="meline" hidden></p>
+      <div class="row" id="meform"><label>Mijn naam<input id="myname" maxlength="16" placeholder="bv. Stijn"></label>
       <label>Kleur<select id="mycolor"></select></label></div>
       <label class="switch"><input type="checkbox" id="share" role="switch"><span>Mijn positie delen met de groep</span></label>
       <p class="hint" id="sharehint"></p>
@@ -116,12 +127,25 @@
     <div class="card">
       <label>Zoek hut of sector<input id="hq" type="search" placeholder="bv. Almstadl, Wagrain"></label>
       <label class="chk"><input type="checkbox" id="onlyapres"> Alleen après-ski</label>
+      <label class="chk v"><input type="checkbox" id="onlynew"> Nog niet bezocht</label>
     </div>
     <div id="hutlist"></div>
   </section>
 
   <!-- VOORTGANG -->
+  <section id="v-drink" class="view" hidden>
+    <div class="card" id="orderbox"></div>
+    <div id="drinklist"></div>
+  </section>
+
+  <section id="v-sos" class="view" hidden>
+    <div class="card sosloc" id="sosloc"></div>
+    <div id="soslist"></div>
+  </section>
+
   <section id="v-done" class="view" hidden>
+    <div id="mystats"></div>
+    <div id="badges"></div>
     <div id="progress"></div>
   </section>
 </main>
@@ -129,12 +153,15 @@
 <nav class="tabs" aria-label="Schermen">
   <button data-v="plan" aria-current="page">Vandaag</button>
   <button data-v="map">Kaart</button>
+  <button data-v="drink">Dorst!</button>
   <button data-v="group">Groep</button>
   <button data-v="huts">Hutten</button>
   <button data-v="done">Voortgang</button>
+  <button data-v="sos" class="sostab">SOS</button>
 </nav>
 
 <div id="toast" class="toast" role="status" hidden></div>
+<div id="ask" class="ask" role="alertdialog" aria-live="assertive" hidden></div>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>
