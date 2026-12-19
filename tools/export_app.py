@@ -54,6 +54,7 @@ for g in graph:
         rec = dict(k=KIND[e['kind']], n=e.get('name') or e.get('ref') or '', len=e['len'])
         if e['kind'] in ('piste', 'route'):
             rec['d'] = e['diff']
+            if e.get('ref'): rec['r'] = e['ref']
         if e['kind'] == 'lift':
             rec['t'] = e['liftType']
             rec['up'] = (nodes[e['nodes'][-1]][2] or 0) - (nodes[e['nodes'][0]][2] or 0)
@@ -72,7 +73,7 @@ huts = []
 for h in A['huts']:
     if h['node'] in remap:
         huts.append(dict(n=h['name'], node=remap[h['node']], ele=h['ele'], lat=h['lat'], lon=h['lon'],
-                         s=A['sectors'].index(h['sector']), apres=h['apres'], off=h.get('official', False),
+                         s=A['sectors'].index(h['sector']), c=h['cat'], apres=h['apres'], off=h.get('official', False),
                          desc=(h.get('desc') or '')[:200], addr=h.get('addr') or ''))
 
 out = dict(v=1, nodes=out_nodes, edges=out_edges, segs=segs, huts=huts, sectors=A['sectors'],

@@ -65,6 +65,7 @@ def main(aid):
             e = edges[src]; eidx[src] = len(out_edges)
             rec = dict(k=KIND[e['kind']], n=e.get('name') or e.get('ref') or '', len=e['len'], s=0)
             if e['kind'] in ('piste', 'route'): rec['d'] = e['diff'] if e['diff'] in ('easy', 'intermediate', 'advanced', 'novice', 'freeride') else ('advanced' if e['diff'] == 'expert' else 'intermediate')
+            if e['kind'] in ('piste', 'route') and e.get('ref'): rec['r'] = e['ref']
             if e['kind'] == 'lift':
                 rec['t'] = e['liftType']; rec['up'] = (nodes[e['nodes'][-1]][2] or 0) - (nodes[e['nodes'][0]][2] or 0)
             out_edges.append(rec)
@@ -86,7 +87,7 @@ def main(aid):
         if best is None or bd > 150: continue
         seen.add(p['name'])
         apres = p['cat'] in ('bar', 'club') or any(w in p['name'].lower() for w in ('schirm', 'bar', 'stadl', 'après', 'apres'))
-        huts.append(dict(n=p['name'], node=remap[best], ele=p['ele'], lat=p['lat'], lon=p['lon'], s=0, apres=apres, off=True,
+        huts.append(dict(n=p['name'], node=remap[best], ele=p['ele'], lat=p['lat'], lon=p['lon'], s=0, c=p['cat'], apres=apres, off=True,
                          desc='', addr=''))
     km = sum(e['len'] for e in out_edges if e['k'] in ('p', 'r')) / 1000
     out = dict(v=1, id=aid, name=cfg['name'], nodes=out_nodes, edges=out_edges, segs=segs, huts=huts, sectors=[cfg['name']],

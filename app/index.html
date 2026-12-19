@@ -58,6 +58,21 @@
   <section id="v-map" class="view" hidden>
     <div class="mapwrap">
       <svg id="map" role="img" aria-label="Pistekaart"></svg>
+      <details class="legend" id="legend">
+        <summary>Legende</summary>
+        <div class="lg">
+          <div class="lgk"><i style="background:var(--blue)"></i>Blauw</div>
+          <div class="lgk"><i style="background:var(--red)"></i>Rood</div>
+          <div class="lgk"><i style="background:var(--black)"></i>Zwart</div>
+          <div class="lgk"><i style="background:repeating-linear-gradient(90deg,var(--red) 0 5px,transparent 5px 8px)"></i>Skiroute</div>
+          <div class="lgk"><i style="background:var(--lift);height:2px"></i>Lift</div>
+          <label><input type="checkbox" data-layer="rest" checked><i class="dotk" style="background:#e8890c"></i>Restaurants &amp; hutten</label>
+          <label><input type="checkbox" data-layer="apres" checked><i class="dotk" style="background:#d6246e"></i>Après-ski &amp; bars</label>
+          <label><input type="checkbox" data-layer="cafe" checked><i class="dotk" style="background:#8a5a2b"></i>Cafés</label>
+          <label><input type="checkbox" data-layer="refs" checked>Pistenummers &amp; liftnamen</label>
+          <label><input type="checkbox" data-layer="relief" checked>Bergen (reliëf)</label>
+        </div>
+      </details>
       <div class="mapctl"><button id="zin" aria-label="Inzoomen">+</button><button id="zout" aria-label="Uitzoomen">−</button><button id="zall" aria-label="Hele gebied">▢</button><button id="zme" aria-label="Mijn positie">◎</button></div>
       <div id="sheet" class="sheet" hidden></div>
     </div>

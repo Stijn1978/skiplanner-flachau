@@ -162,6 +162,11 @@ function ensureBigMap() {
   if (bigMap) { bigMap.rescale(); return; }
   bigMap = new SkiMap($('#map'), net, { onPick });
   bigMap.showHuts(net.huts);
+  const layers = store.get('layers', {});
+  document.querySelectorAll('#legend [data-layer]').forEach(cb => {
+    cb.checked = layers[cb.dataset.layer] !== false; bigMap.setLayer(cb.dataset.layer, cb.checked);
+    cb.onchange = () => { layers[cb.dataset.layer] = cb.checked; store.set('layers', layers); bigMap.setLayer(cb.dataset.layer, cb.checked); };
+  });
   renderGroup();
   $('#zin').onclick = () => bigMap.zoom(.7); $('#zout').onclick = () => bigMap.zoom(1 / .7);
   $('#zall').onclick = () => { bigMap.showRoute([], { dim: false, fitTo: false }); bigMap.fitAll(); };

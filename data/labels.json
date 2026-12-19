@@ -1,0 +1,275 @@
+[
+{
+"n": "Grießenkareck",
+"k": "peak",
+"lat": 47.318553,
+"lon": 13.350719,
+"ele": 1987
+},
+{
+"n": "Grafenberg",
+"k": "peak",
+"lat": 47.309199,
+"lon": 13.273419,
+"ele": 1711
+},
+{
+"n": "Sonntagskogel",
+"k": "peak",
+"lat": 47.302032,
+"lon": 13.258472,
+"ele": 1848
+},
+{
+"n": "Hirschkogel",
+"k": "peak",
+"lat": 47.302904,
+"lon": 13.238087,
+"ele": 1753
+},
+{
+"n": "Gernkogel",
+"k": "peak",
+"lat": 47.307589,
+"lon": 13.238378,
+"ele": 1786
+},
+{
+"n": "Mooskopf",
+"k": "peak",
+"lat": 47.292761,
+"lon": 13.347998,
+"ele": 1958
+},
+{
+"n": "Strimskogel",
+"k": "peak",
+"lat": 47.311768,
+"lon": 13.470375,
+"ele": 2136
+},
+{
+"n": "Gamskogel",
+"k": "peak",
+"lat": 47.273386,
+"lon": 13.446927,
+"ele": 2179
+},
+{
+"n": "Lackenkogel",
+"k": "peak",
+"lat": 47.326341,
+"lon": 13.423271,
+"ele": 2047
+},
+{
+"n": "Rosskopf",
+"k": "peak",
+"lat": 47.293812,
+"lon": 13.42856,
+"ele": 1926
+},
+{
+"n": "Zehnerkarspitze",
+"k": "peak",
+"lat": 47.236552,
+"lon": 13.529205,
+"ele": 2374
+},
+{
+"n": "Seekarspitze",
+"k": "peak",
+"lat": 47.272944,
+"lon": 13.5434,
+"ele": 2344
+},
+{
+"n": "Gamsleitenspitze",
+"k": "peak",
+"lat": 47.239166,
+"lon": 13.546194,
+"ele": 2352
+},
+{
+"n": "Hundskogel",
+"k": "peak",
+"lat": 47.265782,
+"lon": 13.58013,
+"ele": 2233
+},
+{
+"n": "Kleine Kesselspitze",
+"k": "peak",
+"lat": 47.237482,
+"lon": 13.551434,
+"ele": 2314
+},
+{
+"n": "Große Kesselspitze",
+"k": "peak",
+"lat": 47.231995,
+"lon": 13.555425,
+"ele": 2343
+},
+{
+"n": "Plattenspitze",
+"k": "peak",
+"lat": 47.255916,
+"lon": 13.579199,
+"ele": 2291
+},
+{
+"n": "Glöcknerin",
+"k": "peak",
+"lat": 47.229408,
+"lon": 13.511875,
+"ele": 2429
+},
+{
+"n": "Steinfeldspitze",
+"k": "peak",
+"lat": 47.266163,
+"lon": 13.451182,
+"ele": 2337
+},
+{
+"n": "Schwarzkopf",
+"k": "peak",
+"lat": 47.269778,
+"lon": 13.441766,
+"ele": 2253
+},
+{
+"n": "Penkkopf",
+"k": "peak",
+"lat": 47.266374,
+"lon": 13.278827,
+"ele": 2008
+},
+{
+"n": "Saukarkopf",
+"k": "peak",
+"lat": 47.25412,
+"lon": 13.233066,
+"ele": 2041
+},
+{
+"n": "Saukarkopf",
+"k": "peak",
+"lat": 47.307127,
+"lon": 13.345616,
+"ele": 2012
+},
+{
+"n": "Hochgründeck",
+"k": "peak",
+"lat": 47.382092,
+"lon": 13.273122,
+"ele": 1825
+},
+{
+"n": "Gabel",
+"k": "peak",
+"lat": 47.28434,
+"lon": 13.269298,
+"ele": 2034
+},
+{
+"n": "Seekopf",
+"k": "peak",
+"lat": 47.262973,
+"lon": 13.362619,
+"ele": 1981
+},
+{
+"n": "Wurmwand",
+"k": "peak",
+"lat": 47.271641,
+"lon": 13.561567,
+"ele": 2169
+},
+{
+"n": "Flachau",
+"k": "village",
+"lat": 47.34385,
+"lon": 13.392289,
+"ele": 906
+},
+{
+"n": "Wagrain",
+"k": "town",
+"lat": 47.333629,
+"lon": 13.303153,
+"ele": 896
+},
+{
+"n": "St. Johann im Pongau",
+"k": "town",
+"lat": 47.347848,
+"lon": 13.202463,
+"ele": 603
+},
+{
+"n": "Alpendorf",
+"k": "hamlet",
+"lat": 47.322507,
+"lon": 13.195424,
+"ele": 731
+},
+{
+"n": "Flachauwinkl",
+"k": "village",
+"lat": 47.300786,
+"lon": 13.396624,
+"ele": 1053
+},
+{
+"n": "Kleinarl",
+"k": "village",
+"lat": 47.278044,
+"lon": 13.319371,
+"ele": 1003
+},
+{
+"n": "Zauchensee",
+"k": "hamlet",
+"lat": 47.293306,
+"lon": 13.456896,
+"ele": 1347
+},
+{
+"n": "Obertauern",
+"k": "village",
+"lat": 47.249436,
+"lon": 13.55696,
+"ele": 1768
+},
+{
+"n": "Reitdorf",
+"k": "village",
+"lat": 47.372417,
+"lon": 13.385882,
+"ele": 876
+},
+{
+"n": "Altenmarkt im Pongau",
+"k": "village",
+"lat": 47.378358,
+"lon": 13.423371,
+"ele": 841
+},
+{
+"n": "Untertauern",
+"k": "village",
+"lat": 47.304223,
+"lon": 13.507504,
+"ele": 1011
+},
+{
+"n": "Plankenau",
+"k": "hamlet",
+"lat": 47.326759,
+"lon": 13.191886,
+"ele": 603
+}
+]

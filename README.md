@@ -21,10 +21,23 @@ python3 tools/connections.py     # liftvolgorde hotel <-> sectoren
 python3 tools/export_app.py      # compact netwerk voor de app -> app/data/net.json
 python3 tools/build_network.py obertauern   # uitstapgebied Obertauern (data in data/obertauern/)
 python3 tools/export_excursion.py           # uitstapdagen -> app/data/zauchensee.json, obertauern.json
+python3 tools/fetch_labels.py    # bergtoppen en dorpen -> data/labels.json
+python3 tools/make_basemap.py    # reliëfkaart + labels -> app/data/*-relief.jpg (na de exports)
 node app/test/plan.test.mjs      # routeplanner testen (3 gesimuleerde dagen)
 ```
 
 Bronnen: © OpenStreetMap-bijdragers (ODbL), OpenSkiMap, AWS Terrain Tiles, snow-space.com (huttengids).
+
+## Kaart (`app/js/map.js`)
+
+Werkt offline, zonder kaarttegels. Ze ziet eruit als een pistekaart:
+- winters reliëf met schaduw en hoogtelijnen per 100 m, gemaakt uit de hoogtedata
+- bergtoppen met hoogte, en dorpen
+- pistes in hun kleur, met hun nummer
+- liften met naam, en blokjes voor dal- en bergstation
+- horeca met pictogrammen: restaurant/hut in oranje, après-ski/bar in roze, café in bruin
+
+Hoe verder je inzoomt, hoe meer labels er verschijnen (pistenummers, liftnamen, namen van hutten). Labels die elkaar zouden overlappen worden verborgen. Met de knop Legende zet je lagen aan of uit; die keuze wordt onthouden.
 
 ## Uitstapdagen
 

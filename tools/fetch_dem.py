@@ -1,8 +1,8 @@
 """Downloadt de hoogtetegels (AWS Terrain Tiles, terrarium z13) naar data/dem/. Nodig vóór build_network.py."""
 import math, os, urllib.request
 Z = 13
-BOXES = [(47.25, 13.15, 47.42, 13.48),   # Snow Space Salzburg + Zauchensee
-         (47.225, 13.49, 47.285, 13.63)]  # Obertauern
+BOXES = [(47.21, 13.15, 47.42, 13.52),   # Snow Space Salzburg + Zauchensee (met rand voor de kaart)
+         (47.18, 13.49, 47.33, 13.63)]    # Obertauern
 D = os.path.join(os.path.dirname(__file__), '..', 'data', 'dem')
 os.makedirs(D, exist_ok=True)
 def tile(lat, lon):
