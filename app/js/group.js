@@ -1,36 +1,58 @@
-// Groepsposities. Nu: alleen lokaal (eigen positie). Later: Supabase Realtime (zie README).
-// Interface blijft gelijk, zodat de app niet verandert als de backend gekoppeld wordt.
+// Groepsposities. Eigen positie via de gps van de telefoon; delen met de groep via Firebase (sync.js).
+// Iedereen zet zelf aan of uit of hij zijn positie deelt. Volgen van de route kan ook zonder te delen.
 export const COLORS = ['#d4231b', '#1f66d1', '#0e9f6e', '#f59e0b', '#8b5cf6', '#db2777', '#0891b2', '#65a30d'];
-const INTERVAL = 30_000;
+export const INTERVAL = 60_000;          // positie naar de groep: elke 60 seconden
 
 export class Group {
-  constructor({ me, onChange }) {
-    this.me = me; this.onChange = onChange;
-    this.people = new Map();       // id -> {id,name,color,lat,lon,acc,ts}
+  constructor({ me, sync, onChange, onFix }) {
+    this.me = me; this.sync = sync; this.onChange = onChange; this.onFix = onFix;
+    this.people = new Map();       // id -> {id,name,color,lat,lon,acc,ts,me}
     this.watch = null; this.lastSent = 0;
-    this.backend = null;           // wordt later: new SupabaseBackend(...)
+    this.sharing = false;          // positie delen met de groep
+    this.users = new Set();        // wie heeft de gps nodig: 'share' en/of 'follow'
+    sync?.onPeople(all => {
+      for (const id of [...this.people.keys()]) if (id !== me.id) this.people.delete(id);
+      for (const [id, p] of Object.entries(all)) if (id !== me.id) this.people.set(id, { id, ...p, me: false });
+      this.onChange?.();
+    });
   }
   get available() { return 'geolocation' in navigator; }
-  start() {
-    if (!this.available || this.watch != null) return false;
+  // gps aan voor een bepaalde reden ('share' of 'follow'); uit als niemand hem nog nodig heeft
+  need(why, on) {
+    if (on) this.users.add(why); else this.users.delete(why);
+    if (this.users.size && this.watch == null) return this.startWatch();
+    if (!this.users.size && this.watch != null) { navigator.geolocation.clearWatch(this.watch); this.watch = null; }
+    return true;
+  }
+  startWatch() {
+    if (!this.available) return false;
     try {
       this.watch = navigator.geolocation.watchPosition(p => this.onPos(p), e => this.onErr(e),
-        { enableHighAccuracy: true, maximumAge: 15_000, timeout: 30_000 });
+        { enableHighAccuracy: true, maximumAge: 10_000, timeout: 30_000 });
       return true;
     } catch (e) { this.onErr(e); return false; }
   }
-  stop() { if (this.watch != null) navigator.geolocation.clearWatch(this.watch); this.watch = null; }
+  setSharing(on) {
+    this.sharing = on;
+    this.need('share', on);
+    if (on) { this.lastSent = 0; const p = this.myPos(); if (p) this.send(p); }
+    else this.sync?.clearPos(this.me.id).catch(() => {});
+    this.onChange?.();
+  }
+  send(rec) { this.lastSent = Date.now(); this.sync?.sendPos(rec).catch(() => {}); }
   onPos(p) {
+    this.error = null;
     const rec = { id: this.me.id, name: this.me.name, color: this.me.color, lat: p.coords.latitude, lon: p.coords.longitude,
       acc: Math.round(p.coords.accuracy), ts: Date.now(), me: true };
     this.people.set(rec.id, rec);
-    if (this.backend && Date.now() - this.lastSent > INTERVAL - 2000) { this.lastSent = Date.now(); this.backend.send(rec).catch(() => {}); }
+    if (this.sharing && Date.now() - this.lastSent > INTERVAL - 2000) this.send(rec);
+    this.onFix?.(rec);
     this.onChange?.();
   }
   onErr(e) { this.error = e.message || String(e); this.onChange?.(); }
   list() {
     const now = Date.now();
-    return [...this.people.values()].map(p => ({ ...p, stale: now - p.ts > 5 * 60_000, ago: Math.round((now - p.ts) / 60_000) }));
+    return [...this.people.values()].map(p => ({ ...p, ...(p.me ? { name: this.me.name, color: this.me.color } : {}), stale: now - p.ts > 5 * 60_000, ago: Math.round((now - p.ts) / 60_000) }));
   }
   myPos() { return this.people.get(this.me.id) || null; }
 }

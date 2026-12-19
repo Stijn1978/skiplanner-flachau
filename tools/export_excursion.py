@@ -66,6 +66,7 @@ def main(aid):
             rec = dict(k=KIND[e['kind']], n=e.get('name') or e.get('ref') or '', len=e['len'], s=0)
             if e['kind'] in ('piste', 'route'): rec['d'] = e['diff'] if e['diff'] in ('easy', 'intermediate', 'advanced', 'novice', 'freeride') else ('advanced' if e['diff'] == 'expert' else 'intermediate')
             if e['kind'] in ('piste', 'route') and e.get('ref'): rec['r'] = e['ref']
+            if e['kind'] in ('piste', 'route'): rec['o'] = e['osm']   # vaste sleutel voor gedane pistes
             if e['kind'] == 'lift':
                 rec['t'] = e['liftType']; rec['up'] = (nodes[e['nodes'][-1]][2] or 0) - (nodes[e['nodes'][0]][2] or 0)
             out_edges.append(rec)

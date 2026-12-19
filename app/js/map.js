@@ -72,7 +72,7 @@ export class SkiMap {
         casing += `<path d="${d}" class="liftcase"/>`;
         html += `<path d="${d}" class="b lift" data-seg="${i}"/>`;
       } else {
-        html += `<path d="${d}" stroke="${COL[e.d] || '#888'}" class="b piste${e.k === 'r' ? ' route' : ''}" data-seg="${i}"/>`;
+        html += `<path d="${d}" stroke="${COL[e.d] || '#888'}" class="b piste${e.k === 'r' ? ' route' : ''}" data-seg="${i}" data-e="${s[2]}"/>`;
       }
     }
     this.layers.base.innerHTML = casing + html;
@@ -140,9 +140,11 @@ export class SkiMap {
       g.pts.forEach(([la, lo]) => { const [x, y] = proj(la, lo); b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); });
       const c = g.k === 'l' ? 'var(--ink)' : g.k === 'w' ? '#8a5cf6' : COL[g.d] || '#888', d = this.path(g.pts);
       casing += `<path d="${d}" stroke="var(--bg)" stroke-width="7" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>`;
-      lines += `<path d="${d}" stroke="${c}" stroke-width="${g.k === 'l' ? 2.5 : 4}" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"${g.k === 'l' || g.k === 'w' ? ' stroke-dasharray="6 4"' : ''}/>`;
+      lines += `<path d="${d}" class="rt" stroke="${c}" stroke-width="${g.k === 'l' ? 2.5 : 4}" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"${g.k === 'l' || g.k === 'w' ? ' stroke-dasharray="6 4"' : ''}/>`;
     }
     this.layers.route.innerHTML = casing + lines;
+    this.routeLines = [...this.layers.route.querySelectorAll('path.rt')];
+    this.progress = -1;
     if (fitTo && geom.length) this.fit(b, 0.12);
   }
   showPeople(list) {      // [{name, lat, lon, me, color, stale}]
@@ -150,6 +152,16 @@ export class SkiMap {
       `<circle r="9" fill="${p.color}" class="pdot"/><text x="13" y="4" class="t-person">${esc(p.name)}</text>`,
       `person${p.stale ? ' stale' : ''}`, `data-person="${p.id}"`)).join('');
     this.rescale();
+  }
+  // gedane pistes in het groen (Set van edge-indexen)
+  showDone(done) {
+    this.layers.base.querySelectorAll('path.piste').forEach(p => p.classList.toggle('done', done.has(+p.dataset.e)));
+  }
+  // route volgen: stukken tot en met index k zijn afgelegd (groen)
+  setProgress(k) {
+    if (!this.routeLines || k === this.progress) return;
+    this.progress = k;
+    this.routeLines.forEach((p, i) => p.classList.toggle('passed', i <= k));
   }
   // lagen aan/uit: 'rest' | 'apres' | 'cafe' | 'refs' | 'relief'
   setLayer(name, on) { this.svg.classList.toggle('no-' + name, !on); this.declutter(true); }

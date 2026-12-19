@@ -31,7 +31,13 @@ export class Planner {
       if ((e.k === 'p' || e.k === 'r') && PRACTICE.test(e.n)) this.practice = (this.practice || new Set()).add(i);
     });
     this.practice ||= new Set();
+    // hutten voor de lunch (officieel, op de berg) en après-ski's van waaruit je zonder lift naar het hotel/startpunt skiet
+    this.lunchHuts = this.huts.filter(h => h.off && h.ele >= 1150);
+    if (!this.lunchHuts.length) this.lunchHuts = this.huts.filter(h => h.ele >= 1150);
+    const down = this.dijkstra(net.base.node, { reverse: true, noLifts: true });
+    this.apresHuts = this.huts.filter(h => h.apres && h.node !== net.base.node && isFinite(down.dist[h.node]));
   }
+  isBlack(ei) { return this.net.edges[ei].d === 'advanced'; }
 
   isPiste(ei) { const k = this.net.edges[ei].k; return k === 'p' || k === 'r'; }
 
@@ -47,32 +53,32 @@ export class Planner {
   }
 
   // Dijkstra. penalty(ei) vermenigvuldigt de tijd van een segment (bv. al gedane pistes).
-  dijkstra(src, { reverse = false, penalty = null, isNew = null } = {}) {
+  dijkstra(src, { reverse = false, penalty = null, isNew = null, noLifts = false } = {}) {
     const n = this.net.nodes.length;
     const dist = new Float64Array(n).fill(Infinity), km = new Float64Array(n).fill(0), fresh = new Float64Array(n).fill(0);
+    const tm = new Float64Array(n).fill(0);   // echte tijd (zonder strafpunten), voor de haalbaarheid
     const prev = new Int32Array(n).fill(-1), prevSeg = new Int32Array(n).fill(-1);
-    dist[src] = 0;
     const heap = new Heap();
-    heap.push(0, src);
+    for (const s0 of [].concat(src)) { dist[s0] = 0; heap.push(0, s0); }   // één of meerdere startpunten
     const adj = reverse ? this.inn : this.out;
     while (heap.size) {
       const [d, u] = heap.pop();
       if (d > dist[u]) continue;
       for (const [si, v] of adj[u]) {
         const ei = this.net.segs[si][2];
-        if (this.blocked.has(ei)) continue;
-        let w = this.segTime(si, reverse ? v : u);
-        if (penalty) w *= penalty(ei);
+        if (this.blocked.has(ei) || (noLifts && this.net.edges[ei].k === 'l')) continue;
+        const raw = this.segTime(si, reverse ? v : u);
+        const w = penalty ? raw * penalty(ei) : raw;
         const nd = d + w;
         if (nd < dist[v]) {
-          dist[v] = nd; prev[v] = u; prevSeg[v] = si;
+          dist[v] = nd; prev[v] = u; prevSeg[v] = si; tm[v] = tm[u] + raw;
           km[v] = km[u] + (this.isPiste(ei) ? this.net.segs[si][3] : 0);
           fresh[v] = fresh[u] + (isNew && this.isPiste(ei) && isNew(ei) ? this.net.segs[si][3] : 0);
           heap.push(nd, v);
         }
       }
     }
-    return { dist, prev, prevSeg, km, fresh };
+    return { dist, prev, prevSeg, km, fresh, tm };
   }
 
   pathTo(res, target) {          // lijst van [segIndex, vanNode, naarNode]
@@ -105,29 +111,34 @@ export class Planner {
   }
 
   /**
-   * Plant een (halve) dag.
-   * opts: { start, end ('home' | 'hut' | nodeIndex), km, done:Set<edgeIndex>, startTime:'09:00', close:'16:30',
-   *         seed, avoid:Set<edgeIndex> }
+   * Plant een halve dag.
+   * opts: { start, end: 'home' | nodeIndex | [nodeIndex…] (het dichtstbijzijnde eindpunt wordt gekozen),
+   *         km, done:Set<edgeIndex>, today:Set, startTime:'09:00', until:'13:00' (uiterlijk aankomen),
+   *         close:'16:30', seed, black:'none'|'some'|'more', pause:{ every, min, last } (seconden) }
    */
   planLeg(opts) {
     const net = this.net;
     const done = opts.done || new Set();
     const today = opts.today || new Set();
-    const home = opts.end === 'hut' ? null : (opts.end === 'home' || opts.end == null ? net.base.node : opts.end);
+    const black = opts.black || 'some';
+    const home = opts.end === 'home' || opts.end == null ? net.base.node : opts.end;
     const closeT = toSec(opts.close || net.lifts_close);
+    const limit = Math.min(closeT - 600, opts.until ? toSec(opts.until) : Infinity);
     let t = toSec(opts.startTime || net.lifts_open);
     const target = opts.km * 1000;
     const rnd = mulberry(opts.seed ?? 1);
-    const pen = ei => (this.isPiste(ei) && (done.has(ei) || today.has(ei))) ? 1.6 : 1;
-    const toHome = home != null ? this.dijkstra(home, { reverse: true }) : null;
-    let pos = opts.start ?? net.base.node, km = 0, liftKm = 0, walkM = 0;
-    const steps = [];
+    const blackPen = black === 'none' ? 6 : black === 'some' ? 1.5 : 1;
+    const pen = ei => this.isPiste(ei) ? ((done.has(ei) || today.has(ei)) ? 1.6 : 1) * (this.isBlack(ei) ? blackPen : 1) : 1;
+    const toHome = this.dijkstra(home, { reverse: true, penalty: ei => this.isPiste(ei) && this.isBlack(ei) ? blackPen : 1 });
+    let pos = opts.start ?? net.base.node, km = 0, liftKm = 0, walkM = 0, blackKm = 0;
+    const steps = [], pauses = [];
+    const P = opts.pause; let lastBreak = P ? (P.last ?? t) : 0;
     const add = (si, a, b) => {
       const ei = net.segs[si][2];
       const dt = this.segTime(si, a);
       steps.push({ si, a, b, ei, t0: t, t1: t + dt });
       t += dt;
-      if (this.isPiste(ei)) { km += net.segs[si][3]; today.add(ei); }
+      if (this.isPiste(ei)) { km += net.segs[si][3]; today.add(ei); if (this.isBlack(ei)) blackKm += net.segs[si][3]; }
       else if (net.edges[ei].k === 'l') liftKm += net.segs[si][3];
       else walkM += net.segs[si][3];
     };
@@ -136,53 +147,85 @@ export class Planner {
     for (let guard = 0; guard < 200; guard++) {
       const D = this.dijkstra(pos, { penalty: pen, isNew: ei => !done.has(ei) && !today.has(ei) });
       let best = null, bestScore = -1;
-      for (const ei of candidates) {
-        if (done.has(ei) || today.has(ei)) continue;
+      // eerst alleen nieuwe pistes; zijn er geen meer die passen, dan ook pistes van vorige dagen (nooit twee keer dezelfde vandaag)
+      for (const again of [false, true]) {
+       if (best) break;
+       for (const ei of candidates) {
+        if (today.has(ei) || (!again && done.has(ei))) continue;
+        const isBlack = this.isBlack(ei);
+        const blackCap = Math.max(Math.min(target, km + net.edges[ei].len + 5000) * 0.15, 1200);
+        if (isBlack && (black === 'none' || (black === 'some' && blackKm + net.edges[ei].len > blackCap))) continue;
         const chain = this.edgeSegs[ei];
         if (!chain.length) continue;
         const s0 = net.segs[chain[0]][0], s1 = net.segs[chain[chain.length - 1]][1];
         if (!isFinite(D.dist[s0])) continue;
         const eKm = net.edges[ei].len, eT = eKm / (SPEED.p * this.tempo);
-        const homeKm = toHome ? toHome.km[s1] : 0, homeT = toHome ? toHome.dist[s1] : 0;
-        if (toHome && !isFinite(homeT)) continue;
+        if (!isFinite(toHome.dist[s1])) continue;
+        const homeKm = toHome.km[s1], homeT = toHome.tm[s1];
         if (km + D.km[s0] + eKm + homeKm > target * 1.12) continue;
-        if (t + D.dist[s0] + eT + homeT > closeT - 600) continue;
-        // kilometers nieuwe piste per minuut, met wat toeval voor variatie
-        const score = (eKm + D.fresh[s0]) / (D.dist[s0] + eT + 60) * (0.85 + 0.3 * rnd());
+        // pauze die nog komt meerekenen in de tijd
+        const pauseLeft = P && t + D.tm[s0] + eT - lastBreak > P.every ? P.min : 0;
+        if (t + D.tm[s0] + eT + homeT + pauseLeft > limit) continue;
+        // kilometers nieuwe piste per minuut, met wat toeval voor variatie; zwart iets minder graag
+        const score = (eKm + D.fresh[s0]) / (D.dist[s0] + eT + 60) * (0.85 + 0.3 * rnd()) * (isBlack && black === 'some' ? 0.5 : 1);
         if (score > bestScore) { bestScore = score; best = { ei, s0 }; }
+       }
       }
       if (!best) break;
       for (const [si, a, b] of this.pathTo(D, best.s0)) add(si, a, b);
       let cur = best.s0;
       for (const si of this.edgeSegs[best.ei]) { const s = net.segs[si]; add(si, cur, s[1]); cur = s[1]; }
       pos = cur;
-      const homeKm = toHome ? toHome.km[pos] : 0;
-      if (km + homeKm >= target * 0.92) break;
-    }
-    let endHut = null;
-    if (toHome) {
-      for (const [si, a, b] of this.pathFrom(toHome, pos)) add(si, a, b);
-      pos = home;
-    } else {   // dichtstbijzijnde hut op de berg voor de lunch
-      const D = this.dijkstra(pos);
-      let bt = Infinity;
-      for (const h of this.huts) {
-        if (!h.off || h.ele < 1150) continue;
-        if (D.dist[h.node] < bt) { bt = D.dist[h.node]; endHut = h; }
+      // pauze: na ±75 min skiën de dichtstbijzijnde hut (max. 12 min omweg), als het nog in de tijd past
+      if (P && t - lastBreak >= P.every && limit - t > 60 * 60) {   // geen pauze vlak voor de lunch of het einde
+        const H = this.dijkstra(pos);
+        let hut = null, bt = 12 * 60;
+        for (const h of this.huts) if (h.ele >= 1000 && H.dist[h.node] < bt && isFinite(toHome.dist[h.node])) { bt = H.dist[h.node]; hut = h; }
+        if (hut && t + bt + P.min + toHome.tm[hut.node] <= limit) {
+          for (const [si, a, b] of this.pathTo(H, hut.node)) add(si, a, b);
+          pos = hut.node;
+          pauses.push({ hut, t0: t, t1: t + P.min, at: steps.length });
+          t += P.min; lastBreak = t;
+        }
       }
-      if (endHut) { for (const [si, a, b] of this.pathTo(D, endHut.node)) add(si, a, b); pos = endHut.node; }
+      if (km + toHome.km[pos] >= target * 0.92) break;
     }
-    return { steps, km: km / 1000, liftKm: liftKm / 1000, walkM: Math.round(walkM), end: pos, endHut, t0: toSec(opts.startTime || net.lifts_open), t1: t, today };
+    if (!isFinite(toHome.dist[pos])) pos = pos;   // (komt niet voor: kandidaten zijn altijd terug bereikbaar)
+    for (const [si, a, b] of this.pathFrom(toHome, pos)) add(si, a, b);
+    if (isFinite(toHome.dist[pos])) pos = steps.length ? steps[steps.length - 1].b : pos;
+    const endHut = this.huts.find(h => h.node === pos) || null;
+    return { steps, pauses, km: km / 1000, liftKm: liftKm / 1000, blackKm: blackKm / 1000, walkM: Math.round(walkM), end: pos, endHut,
+             t0: toSec(opts.startTime || net.lifts_open), t1: t, today, lastBreak };
   }
 
-  /** Dagplan: { kmAM, kmPM } of { kmDay }.  Geeft voormiddag, lunchhut en namiddag terug. */
-  planDay({ kmAM, kmPM, kmDay, done = new Set(), startTime = '09:00', lunchMin = 75, seed = 1, close } = {}) {
+  /**
+   * Dagplan: { kmAM, kmPM } of { kmDay }.  Voormiddag tot de lunchhut (uiterlijk lunchAt), lunch,
+   * namiddag tot endAt in een après-ski (end:'apres', met afdaling zonder lift naar het hotel) of aan het hotel.
+   * Elke ±75 min een korte pauze in een hut.
+   */
+  planDay({ kmAM, kmPM, kmDay, done = new Set(), startTime = '09:00', lunchAt = '13:00', lunchMin = 60, endAt = '16:00',
+            end = 'apres', black = 'some', pauseMin = 20, pauseEvery = 75, seed = 1, close } = {}) {
     if (kmDay != null && (kmAM == null || kmPM == null)) { kmAM = kmDay * 0.55; kmPM = kmDay * 0.45; }
-    const today = new Set();
-    const am = this.planLeg({ km: kmAM, end: 'hut', done, today, startTime, seed, close });
-    const pmStart = fromSec(am.t1 + lunchMin * 60);
-    const pm = this.planLeg({ km: kmPM, start: am.end, end: 'home', done, today, startTime: pmStart, seed: seed + 7, close });
-    return { am, lunch: am.endHut, pm, km: am.km + pm.km, liftKm: am.liftKm + pm.liftKm, walkM: am.walkM + pm.walkM, today };
+    if (kmAM == null) kmAM = 999;     // modus "dagritme": de tijd vullen tot de lunch en tot endAt
+    if (kmPM == null) kmPM = 999;
+    const today = new Set(), every = pauseEvery * 60, min = pauseMin * 60;
+    const am = this.planLeg({ km: kmAM, end: this.lunchHuts.map(h => h.node), until: lunchAt, done, today, startTime, seed, close, black,
+                              pause: { every, min } });
+    const pmT0 = am.t1 + lunchMin * 60;
+    const apres = end === 'apres' && this.apresHuts.length ? this.apresHuts : null;
+    const pm = this.planLeg({ km: kmPM, start: am.end, end: apres ? apres.map(h => h.node) : 'home', until: endAt, done, today,
+                              startTime: fromSec(pmT0), seed: seed + 7, close, black, pause: { every, min, last: pmT0 } });
+    let descent = null;   // na de après-ski: afdaling naar het hotel, zonder lift
+    if (apres) {
+      const D = this.dijkstra(pm.end, { noLifts: true });
+      if (isFinite(D.dist[this.net.base.node])) {
+        let tt = 0;
+        const steps = this.pathTo(D, this.net.base.node).map(([si, a, b]) => { const dt = this.segTime(si, a); const st = { si, a, b, ei: this.net.segs[si][2], t0: tt, t1: tt + dt }; tt += dt; return st; });
+        descent = { steps, minutes: Math.round(D.dist[this.net.base.node] / 60), km: D.km[this.net.base.node] / 1000 };
+      }
+    }
+    return { am, lunch: am.endHut, lunchMin, pm, apres: apres ? pm.endHut : null, descent,
+             km: am.km + pm.km, liftKm: am.liftKm + pm.liftKm, blackKm: am.blackKm + pm.blackKm, walkM: am.walkM + pm.walkM, today };
   }
 
   /** "Ski naar": snelste route van een positie naar een knoop (vriend, hut, hotel). */

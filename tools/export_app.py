@@ -55,6 +55,7 @@ for g in graph:
         if e['kind'] in ('piste', 'route'):
             rec['d'] = e['diff']
             if e.get('ref'): rec['r'] = e['ref']
+            rec['o'] = e['osm']      # vaste sleutel (OSM-way) voor gedane pistes, ook na een nieuwe export
         if e['kind'] == 'lift':
             rec['t'] = e['liftType']
             rec['up'] = (nodes[e['nodes'][-1]][2] or 0) - (nodes[e['nodes'][0]][2] or 0)
