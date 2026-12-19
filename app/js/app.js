@@ -124,8 +124,60 @@ async function setArea(id) {
   $('#status').textContent = `${net.name || 'Snow Space Salzburg'} · ${kmTot} km piste · ${net.huts.length} hutten · start ${net.base.name}`;
   { const A = access(); $('#travel').hidden = false; $('#travel').textContent = (S.area === 'main' ? '' : 'Uitstapdag, vertrek vanaf het hotel: ') + A.say + ` Heen ±${A.to} min, terug ±${A.back} min: dat zit in de dagplanning.`; }
   if (bigMap) { bigMap = null; if (!$('#v-map').hidden) ensureBigMap(); }
-  drawHuts?.(); renderProgress(); subscribeDone();
+  drawHuts?.(); renderProgress(); subscribeDone(); if ($('#goal')) fillDest();
   if (group) loadWeather();
+}
+// ---------- bestemmingen: dorpen/dalstations, toppen, delen van het gebied, hutten ----------
+const VILLAGES = { main: [['Flachau – starjet 1 (hotel)', 344], ['Flachau – spacejet 1', 250], ['Wagrain – Flying Mozart', 1611], ['Wagrain – Grafenbergbahn', 3268],
+  ['St. Johann – Alpendorf', 2858], ['Flachauwinkl – Shuttleberg', 2587]] };
+function liftEnds() {             // per sector: laagste dalstation en hoogste bergstation van een lift
+  const low = {}, high = {};
+  for (const [a, b, ei] of net.segs) {
+    const e = net.edges[ei]; if (e.k !== 'l' || e.s == null) continue;
+    if (!low[e.s] || net.nodes[a][2] < net.nodes[low[e.s].node][2]) low[e.s] = { node: a, lift: e.n };
+    if (!high[e.s] || net.nodes[b][2] > net.nodes[high[e.s].node][2]) high[e.s] = { node: b, lift: e.n };
+  }
+  return { low, high };
+}
+function destinations() {
+  const { low, high } = liftEnds(), out = { dal: [], top: [] };
+  out.dal = VILLAGES[S.area] ? VILLAGES[S.area].map(([n, node]) => ({ n, node }))
+    : Object.entries(low).map(([s, v]) => ({ n: `${net.sectors[s]} – dal ${v.lift}`, node: v.node }));
+  out.top = Object.entries(high).map(([s, v]) => ({ n: `${net.sectors[s]} – top ${v.lift} (${net.nodes[v.node][2]} m)`, node: v.node }));
+  return out;
+}
+const hutOptions = () => net.sectors.map((s, si) => { const hs = net.huts.map((h, i) => [h, i]).filter(([h]) => h.s === si).sort((x, y) => x[0].n.localeCompare(y[0].n));
+  return hs.length ? `<optgroup label="Hut · ${esc(s)}">${hs.map(([h, i]) => `<option value="h:${i}">${esc(h.n)}${h.apres ? ' (après-ski)' : ''}</option>`).join('')}</optgroup>` : ''; }).join('');
+function fillDest() {
+  const g = $('#goal'), keep = g.value;
+  g.innerHTML = `<option value="">Vrij: de planner kiest</option><optgroup label="Deel van het gebied">${net.sectors.map((s, i) => `<option value="s:${i}">${esc(s)}</option>`).join('')}</optgroup>${hutOptions()}`;
+  g.value = [...g.options].some(o => o.value === keep) ? keep : '';
+  const d = destinations(), q = $('#skito');
+  q.innerHTML = `<option value="">Ski naar…</option><optgroup label="Dorpen en dalstations">${d.dal.map(x => `<option value="n:${x.node}">${esc(x.n)}</option>`).join('')}</optgroup>
+    <optgroup label="Toppen">${d.top.map(x => `<option value="n:${x.node}">${esc(x.n)}</option>`).join('')}</optgroup>${hutOptions()}`;
+  $('#skihomebig').textContent = S.area === 'main' ? '🏠 Ski naar het hotel' : '🚗 Ski naar de auto (' + net.base.name.split(' (')[0] + ')';
+}
+// doel van de dag -> lijst lunchhutten (hut-sleutel blijft geldig na herladen: index binnen het gebied)
+function goalHuts(goal) {
+  if (!goal) return null;
+  if (goal.startsWith('h:')) { const h = net.huts[+goal.slice(2)]; return h ? [h] : null; }
+  if (goal.startsWith('s:')) return P.sectorHuts(+goal.slice(2));
+  return null;
+}
+function goalLabel(goal) {
+  if (goal?.startsWith('h:')) return net.huts[+goal.slice(2)]?.n;
+  if (goal?.startsWith('s:')) return net.sectors[+goal.slice(2)];
+  return null;
+}
+function initSkiTo() {
+  $('#skihomebig').onclick = () => { ensureBigMap(); skiTo(net.base.node, net.base.name, { home: true }); };
+  $('#skito').onchange = e => {
+    const v = e.target.value; e.target.value = ''; if (!v) return;
+    ensureBigMap();
+    if (v.startsWith('h:')) { const h = net.huts[+v.slice(2)]; skiTo(h.node, h.n); }
+    else { const node = +v.slice(2), d = destinations(), x = [...d.dal, ...d.top].find(y => y.node === node); skiTo(node, x?.n || 'bestemming'); }
+  };
+  $('#fabhome').onclick = $('#skihomebig').onclick;
 }
 function initAreas() {
   const sync_ = () => {
@@ -143,7 +195,7 @@ async function boot() {
   group = new Group({ me: S.me, sync: sync.configured ? sync : null, onChange: renderGroup, onFix: onFix });
   await setArea('main');
   restoreForm();
-  initDrinks(); initStats(); initRooms(); initTabs(); initAreas(); initPlan(); initGroup(); initHuts(); renderTeam(); renderProgress();
+  fillDest(); initSkiTo(); initDrinks(); initStats(); initRooms(); initTabs(); initAreas(); initPlan(); initGroup(); initHuts(); renderTeam(); renderProgress();
   restorePlan(); subscribeHuts(); checkBadges();
   if (store.get('sharing', false)) group.setSharing(true);
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.endsWith('claude.ai')) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -162,19 +214,20 @@ function show(v, push = true) {
   if (v === 'map') ensureBigMap();
   group?.need('map', v === 'map');      // op de kaart altijd tonen waar je bent
   if (v === 'done') { renderProgress(); renderStats(); }
-  if (v === 'drink') renderDrinks();
+  if (v === 'drink') { forKey = null; renderDrinks(); }   // bij openen van Dorst! staat het altijd eerst op jezelf
   group?.need('sos', v === 'sos');      // positie voor de hulpdiensten
   if (v === 'sos') renderSOS();
+  $('#fabhome').hidden = v !== 'huts';   // grote hotelknop altijd bij de hand (op Vandaag staat hij bovenaan)
 }
 
 // ---------- planner ----------
-const FIELDS = ['kmAM', 'kmPM', 'kmDay', 'kmCrawl', 'stop', 'start', 'lunchAt', 'lunch', 'endAt', 'pause', 'tempo', 'black'];
+const FIELDS = ['goal', 'kmAM', 'kmPM', 'kmDay', 'kmCrawl', 'stop', 'start', 'lunchAt', 'lunch', 'endAt', 'pause', 'tempo', 'black'];
 function formVals() {
   const mode = document.querySelector('input[name=mode]:checked').value;
   return { mode, end: $('#e-apres').checked ? 'apres' : 'hotel',
     kmAM: +$('#kmAM').value, kmPM: +$('#kmPM').value, kmDay: +$('#kmDay').value, kmCrawl: +$('#kmCrawl').value, stop: +$('#stop').value,
     start: $('#start').value || '09:00', lunchAt: $('#lunchAt').value || '13:00', lunch: +$('#lunch').value,
-    endAt: $('#endAt').value || '16:00', pause: +$('#pause').value, tempo: +$('#tempo').value, black: $('#black').value };
+    goal: $('#goal').value || '', endAt: $('#endAt').value || '16:00', pause: +$('#pause').value, tempo: +$('#tempo').value, black: $('#black').value };
 }
 function restoreForm() {
   const f = S.form; if (!f) return toggleMode();
@@ -196,6 +249,7 @@ function initPlan() {
 function planOpts(f, done) {
   const o = { done, startTime: skiStart(f), lunchAt: f.lunchAt, lunchMin: f.lunch, endAt: f.endAt, end: f.end,
     black: f.black, pauseMin: f.pause, pauseEvery: f.pause ? 75 : 9999, seed: S.seed };
+  o.goal = goalHuts(f.goal);
   if (f.mode === 'day') o.kmDay = f.kmDay; else if (f.mode === 'half') Object.assign(o, { kmAM: f.kmAM, kmPM: f.kmPM });
   return o;
 }
@@ -319,6 +373,7 @@ function renderPlan(f) {
       <div><b>${fromSec(T.leave)}–${fromSec(T.home)}</b><span>hotel → hotel (skiën ${fromSec(plan.am.t0)}–${end}${plan.apres ? (plan.crawl ? ', einde: ' + esc(plan.apres.n) : ', dan après-ski') : ''})</span></div>
     </div>
     ${want && Math.abs(all.skiKm - want) > 4 ? `<p class="warn">Gevraagd ${want} km, gepland ${km(all.skiKm * 1000)} km: ${plan.crawl ? `met ${f.stop || 20} min per hut en einde om ${f.endAt} past het niet precies. Kies minder tijd per hut of minder km.` : `binnen het dagritme (lunch ${f.lunchAt}, einde ${f.endAt}) past het niet precies.`}</p>` : ''}
+    ${f.goal && goalLabel(f.goal) ? (plan.crawl ? `<p class="hint">Doel (${esc(goalLabel(f.goal))}) geldt niet voor een huttentocht.</p>` : `<p class="hint">Doel vandaag: <b>${esc(goalLabel(f.goal))}</b>${plan.lunch ? ` · lunch in ${esc(plan.lunch.n)}` : ''}.</p>`) : ''}
     ${plan.crawl && plan.avoid.size ? `<p class="hint">Overgeslagen (1–2 sterren): ${esc(net.huts.filter(h => plan.avoid.has(hutKey(h))).map(h => h.n).join(', ') || '–')}.</p>` : ''}
     ${early ? `<p class="warn">De voormiddag is al om ${fromSec(plan.am.t1)} klaar. Kies <b>Dagritme</b> om de tijd tot de lunch (${f.lunchAt}) te vullen, of vraag meer km.</p>` : ''}
     ${f.low ? `<p class="warn">Weer: harde wind of mist boven. De route blijft zoveel mogelijk onder ±${P.highEle} m.</p>` : ''}
@@ -656,7 +711,8 @@ function renderGroup() {
   else if (group.error) hint = 'Locatie geweigerd of niet beschikbaar: ' + group.error;
   else if (!sync.configured) hint = 'Groepsdelen is nog niet gekoppeld (Firebase): je ziet alleen je eigen positie.';
   else if (sync.error) hint = 'Kan de groep niet bereiken: ' + sync.error;
-  else hint = group.sharing ? `Je deelt je positie met de groep, elke ${INTERVAL / 1000} seconden, zolang de app open is.` : 'Je deelt je positie niet. De anderen zien je niet op de kaart.';
+  else if (group.sharing && group.outside) hint = 'Je bent buiten het skigebied: je positie wordt nu niet gedeeld. Zodra je in Snow Space, Zauchensee of Obertauern bent, delen we automatisch weer.';
+  else hint = group.sharing ? `Je deelt je positie met de groep, elke ${INTERVAL / 1000} seconden, zolang de app open is en alleen in het skigebied.` : 'Je deelt je positie niet. De anderen zien je niet op de kaart.';
   $('#sharehint').textContent = hint;
   if (store.get('team', null)) { $('#people').innerHTML = ''; renderTeam(); if (bigMap) bigMap.showPeople(list); renderSosLoc(); return; }   // leden-lijst toont wie waar is
   $('#people').innerHTML = `<div class="card plist"><h2>Wie is waar</h2>${list.length ? list.map(p => `<div class="p"><svg class="sw" viewBox="-12 -12 24 24" aria-hidden="true">${personIcon(p.color)}</svg><div><b>${esc(p.name)}${p.me ? ' (jij)' : ''}</b><small>${p.ago < 1 ? 'net nu' : p.ago + ' min geleden'} · ±${p.acc} m${p.me && !group.sharing ? ' · alleen voor jou zichtbaar' : ''}</small></div>${p.me ? '' : `<button data-ski="${p.id}">Ski naar</button>`}</div>`).join('') : '<p class="hint">Nog niemand deelt een positie.</p>'}</div>`;
@@ -709,7 +765,7 @@ function renderTeam() {
     <div class="btns">${choosing ? (mine != null ? '<button id="teamdone">Klaar</button>' : '') : '<button id="teamwho">Ik ben iemand anders</button>'}<button id="teamlock">Verbergen op dit toestel</button></div>`;
   el.querySelectorAll('[data-me]').forEach(b => b.onclick = () => {
     const i = +b.dataset.me; teamChoose = false;
-    Object.assign(S.me, { member: i, name: team.members[i].first, color: COLORS[i % COLORS.length] }); store.set('me', S.me);
+    Object.assign(S.me, { member: i, name: team.members[i].first, color: COLORS[i % COLORS.length] }); store.set('me', S.me); forKey = null;
     $('#myname').value = S.me.name; initGroup(); renderTeam();
   });
   el.querySelectorAll('[data-ski]').forEach(b => b.onclick = () => { const p = group.people.get(b.dataset.ski); if (p) skiTo(P.nearestNode(p.lat, p.lon).node, p.name); });
@@ -785,6 +841,7 @@ function renderDrinks() {
       <p class="hint">${Object.values(orders).map(o => `<b>${esc(o.n)}</b>: ${Object.entries(o.items || {}).filter(([id]) => DRINK[id]).map(([id, n]) => (n > 1 ? n + '× ' : '') + esc(DRINK[id][1])).join(', ')}`).join('<br>')}</p>
       <div class="btns"><button id="newround">Geleverd: nieuwe ronde</button></div>`
     : `<p class="hint">Nog niets gekozen. Kies hieronder voor wie je invult en tik op <b>+</b> (meer dan één mag). Eén gsm kan zo de hele ronde invullen.</p>`}
+    ${store.get('team', null) && S.me.member == null ? '<p class="warn">Je hebt nog niet gekozen wie je bent. Ga naar <a href="#group">Groep</a> en tik bij je naam op <b>Dit ben ik</b>: dan komen je drankjes automatisch op jouw naam.</p>' : ''}
     ${sync.configured ? '' : '<p class="hint">Nog niet gekoppeld (Firebase): de bestelling staat alleen op deze gsm.</p>'}`;
   const sl = $('.forlist')?.scrollLeft || 0;     // horizontale positie van de namenrij bewaren
   $('#drinklist').innerHTML = `<div class="forbar card"><span class="flabel">Invullen voor</span><div class="forlist">${people.map(p => `<button type="button" class="forp${p.key === forKey ? ' on' : ''}" data-for="${esc(p.key)}" aria-pressed="${p.key === forKey}"><svg viewBox="-12 -12 24 24" aria-hidden="true">${personIcon(p.c || '#888')}</svg>${esc(p.n)}${p.key === meKey() ? ' (jij)' : ''}${cnt(p.key) ? `<em>${cnt(p.key)}</em>` : ''}</button>`).join('')}<button type="button" class="forp" id="addguest">+ iemand</button></div></div>` +

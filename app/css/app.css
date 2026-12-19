@@ -255,3 +255,10 @@ svg.no-fun .k-fun,svg.no-rest .k-rest,svg.no-apres .k-apres,svg.no-bar .k-bar,sv
 .room{display:flex;flex-direction:row;align-items:center;gap:6px;color:var(--ink)}
 .room svg{width:24px;height:24px;flex:none}.room span{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .room input{width:72px;flex:none;min-height:40px;text-align:center}
+
+.skitocard{display:grid;gap:8px}
+.skitocard .big{font-size:18px;font-weight:700;padding:14px;background:var(--acc);color:#fff;border:0;border-radius:12px}
+.skitocard select{font-size:16px;padding:10px}
+label.goal{display:grid;gap:4px;margin:10px 0}
+label.goal select{font-size:16px;padding:8px}
+.fabhome{position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;width:56px;height:56px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:26px;box-shadow:0 4px 14px rgba(0,0,0,.3)}

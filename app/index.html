@@ -33,6 +33,11 @@
       </div>
       <p class="hint" id="travel" hidden></p>
     </div>
+    <div class="card skitocard">
+      <button type="button" id="skihomebig" class="big">🏠 Ski naar het hotel</button>
+      <select id="skito" aria-label="Ski naar een dorp, top of hut"><option value="">Ski naar…</option></select>
+      <p class="hint">Snelste weg vanaf waar je nu bent, ook als je geen dagplanning volgt.</p>
+    </div>
     <form id="planform" class="card">
       <div class="seg" role="radiogroup" aria-label="Indeling">
         <label><input type="radio" name="mode" id="m-half" value="half" checked><span>Voor- &amp; namiddag</span></label>
@@ -40,6 +45,7 @@
         <label><input type="radio" name="mode" id="m-fill" value="fill"><span>Dagritme</span></label>
         <label><input type="radio" name="mode" id="m-crawl" value="crawl"><span>Huttentocht</span></label>
       </div>
+      <label class="goal">Doel vandaag<select id="goal"><option value="">Vrij: de planner kiest</option></select><em>De route gaat erheen voor de lunch (dorp/deel van het gebied of een hut), daarna terug.</em></label>
       <div class="row" id="halfrow">
         <label>Voormiddag<input id="kmAM" type="number" inputmode="decimal" min="2" max="60" step="1" value="15"><em>km afdaling</em></label>
         <label>Namiddag<input id="kmPM" type="number" inputmode="decimal" min="2" max="60" step="1" value="12"><em>km afdaling</em></label>
@@ -150,6 +156,7 @@
   </section>
 </main>
 
+<button type="button" id="fabhome" class="fabhome" aria-label="Ski naar het hotel" hidden>🏠</button>
 <nav class="tabs" aria-label="Schermen">
   <button data-v="plan" aria-current="page">Vandaag</button>
   <button data-v="map">Kaart</button>

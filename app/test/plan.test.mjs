@@ -101,3 +101,15 @@ import { Tracker, emptyDay, summary } from '../js/stats.js';
   if (s.runs < 5) throw new Error('statistiek: te weinig afdalingen');
   console.log('OK statistiek');
 }
+
+// doel van de dag: lunch in een gekozen hut of in een deel van het gebied
+{
+  const alp = net.sectors.findIndex(s => s.startsWith('St. Johann'));
+  const r1 = P.planDay({ kmAM: 12, kmPM: 10, done: new Set(), goal: P.sectorHuts(alp) });
+  if (r1.lunch?.s !== alp) throw new Error('lunch niet in de gekozen sector: ' + r1.lunch?.n);
+  const hut = P.lunchHuts.find(h => h.s === net.sectors.findIndex(s => s.startsWith('Wagrain – Grafenberg'))) || P.lunchHuts[5];
+  const r2 = P.planDay({ kmAM: 12, kmPM: 10, done: new Set(), goal: [hut] });
+  if (r2.lunch !== hut) throw new Error('lunch niet in de gekozen hut');
+  console.log(`\nDoel sector: lunch ${r1.lunch.n} (${net.sectors[alp]}) · doel hut: lunch ${r2.lunch.n}, ${fromSec(r2.am.t1)}`);
+  console.log('OK doel');
+}

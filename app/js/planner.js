@@ -221,7 +221,8 @@ export class Planner {
    */
   planDay({ kmAM, kmPM, kmDay, done = new Set(), startTime = '09:00', lunchAt = '13:00', lunchMin = 60, endAt = '16:00',
             end = 'apres', black = 'some', pauseMin = 20, pauseEvery = 75, seed = 1, close,
-            phase = 'am', startNode, today: today0, lastBreak } = {}) {
+            phase = 'am', startNode, today: today0, lastBreak, goal } = {}) {
+    // goal: lijst hutten waar de lunch moet vallen (doel van de dag: een bepaalde hut of een deel van het gebied)
     // phase 'am': vanaf startNode/startTime tot de lunch en dan de namiddag; 'pm': alleen de rest van de namiddag (bijsturen onderweg)
     if (kmDay != null && (kmAM == null || kmPM == null)) { kmAM = kmDay * 0.55; kmPM = kmDay * 0.45; }
     if (kmAM == null) kmAM = 999;     // modus "dagritme": de tijd vullen tot de lunch en tot endAt
@@ -229,7 +230,7 @@ export class Planner {
     const today = today0 || new Set(), every = pauseEvery * 60, min = pauseMin * 60;
     const t00 = toSec(startTime);
     const am = phase === 'am'
-      ? this.planLeg({ km: kmAM, start: startNode, end: this.pick(this.lunchHuts).map(h => h.node), until: lunchAt, done, today, startTime, seed, close, black,
+      ? this.planLeg({ km: kmAM, start: startNode, end: (goal?.length ? goal : this.pick(this.lunchHuts)).map(h => h.node), until: lunchAt, done, today, startTime, seed, close, black,
                        pause: { every, min, last: lastBreak } })
       : { steps: [], pauses: [], km: 0, liftKm: 0, blackKm: 0, walkM: 0, end: startNode, endHut: null, t0: t00, t1: t00, today };
     const pmT0 = phase === 'am' ? am.t1 + lunchMin * 60 : t00;
@@ -240,6 +241,9 @@ export class Planner {
     return { am, lunch: phase === 'am' ? am.endHut : null, lunchMin, pm, apres: apres ? pm.endHut : null, descent,
              km: am.km + pm.km, liftKm: am.liftKm + pm.liftKm, blackKm: am.blackKm + pm.blackKm, walkM: am.walkM + pm.walkM, today };
   }
+
+  // lunchhutten in een deel van het gebied (sector); terugval: elke hut in die sector
+  sectorHuts(s) { const l = this.lunchHuts.filter(h => h.s === s); return l.length ? this.pick(l) : this.huts.filter(h => h.s === s); }
 
   descent(from) {
     const D = this.dijkstra(from, { noLifts: true }), b = this.net.base.node;

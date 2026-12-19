@@ -53,6 +53,15 @@ Zauchensee–Flachauwinkl (start dalstation Highliner I) en Obertauern (start Ze
 - De dagplanning toont een regel *Vertrek hotel* en een regel *Terug naar het hotel* met het aankomstuur. Bij een uitstap staan er knoppen voor de route in Google Maps. Met après-ski rekent de app ±1 uur extra.
 - De tijden staan in `ACCESS` bovenaan het deel *skigebieden* in `app/js/app.js`.
 
+## Ski naar en doel van de dag
+- Bovenaan **Vandaag**: een grote knop **Ski naar het hotel** (bij een uitstap: naar de auto) en een keuzelijst **Ski naar…** met dorpen en dalstations, toppen en alle hutten. De route start waar je nu bent (gps).
+- Op de kaart staat ook een hotelknop; op het tabblad Hutten een ronde hotelknop rechtsonder.
+- In de dagplanning: **Doel vandaag**. Kies een deel van het gebied (bv. St. Johann – Alpendorf) of een bepaalde hut. De route gaat erheen en de lunch valt daar; daarna terug naar het hotel of de après-ski. Bij een huttentocht telt het doel niet.
+
+## Locatie delen alleen in het skigebied
+- Je positie gaat alleen naar de groep binnen Snow Space Salzburg (met het hotel), Zauchensee–Flachauwinkl en Obertauern, met ±2 km marge (`SKI_ZONES` in `app/js/group.js`).
+- Verlaat je het gebied, dan verdwijnt je positie meteen bij de anderen. Kom je terug, dan deelt de app weer, als *Mijn positie delen* aan staat.
+
 ## SOS en hotel
 - Tab **SOS**: noodnummers per soort probleem (ongeval, politie en brandweer, dokter, schade en verlies), elk met een knop om meteen te bellen.
 - *Waar ben ik?* toont je gps-positie met de dichtstbijzijnde piste, lift en hut, plus een Duitse zin om voor te lezen aan de hulpdienst. Met de knop deel je je locatie.
