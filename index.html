@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skiwi – Flachau</title>
+<meta name="claude:search" content="Skiwi: skiplanner-app voor een vriendengroep in Snow Space Salzburg. Je geeft per voormiddag en namiddag het aantal kilometers in en krijgt een route langs pistes die je nog niet deed, met lunchhut, liften, wandelstukken en hutten onderweg. Met een offline pistekaart, groepsposities, ski-naar-navigatie, huttenlijst en voortgang. Lijkt op een ski-navigatie- of skitracker-app.">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Skiwi">
+<meta name="application-name" content="Skiwi">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <h1><img class="logo" src="icons/icon.svg" alt="">Skiwi <span>Flachau</span></h1>
+  <p id="status" class="status">Netwerk laden…</p>
+</header>
+
+<main>
+  <!-- VANDAAG -->
+  <section id="v-plan" class="view">
+    <div class="card countdown" id="countdown" hidden></div>
+    <div class="card">
+      <label class="chk"><input type="checkbox" id="exc"> Uitstapdagen tonen (Zauchensee, Obertauern)</label>
+      <div class="seg" id="areas" role="radiogroup" aria-label="Skigebied" hidden style="margin-top:10px">
+        <label><input type="radio" name="area" id="a-main" value="main" checked><span>Snow Space</span></label>
+        <label><input type="radio" name="area" id="a-zauchensee" value="zauchensee"><span>Zauchensee</span></label>
+        <label><input type="radio" name="area" id="a-obertauern" value="obertauern"><span>Obertauern</span></label>
+      </div>
+      <p class="hint" id="travel" hidden></p>
+    </div>
+    <div class="card skitocard">
+      <button type="button" id="skihomebig" class="big">🏠 Ski naar het hotel</button>
+      <select id="skito" aria-label="Ski naar een dorp, top of hut"><option value="">Ski naar…</option></select>
+      <p class="hint">Snelste weg vanaf waar je nu bent, ook als je geen dagplanning volgt.</p>
+    </div>
+    <form id="planform" class="card">
+      <div class="seg" role="radiogroup" aria-label="Indeling">
+        <label><input type="radio" name="mode" id="m-half" value="half" checked><span>Voor- &amp; namiddag</span></label>
+        <label><input type="radio" name="mode" id="m-day" value="day"><span>Hele dag</span></label>
+        <label><input type="radio" name="mode" id="m-fill" value="fill"><span>Dagritme</span></label>
+        <label><input type="radio" name="mode" id="m-crawl" value="crawl"><span>Huttentocht</span></label>
+      </div>
+      <label class="goal">Doel vandaag<select id="goal"><option value="">Vrij: de planner kiest</option></select><em>De route gaat erheen voor de lunch (dorp/deel van het gebied of een hut), daarna terug.</em></label>
+      <div class="row" id="halfrow">
+        <label>Voormiddag<input id="kmAM" type="number" inputmode="decimal" min="2" max="60" step="1" value="15"><em>km afdaling</em></label>
+        <label>Namiddag<input id="kmPM" type="number" inputmode="decimal" min="2" max="60" step="1" value="12"><em>km afdaling</em></label>
+      </div>
+      <div class="row" id="dayrow" hidden>
+        <label>Totaal<input id="kmDay" type="number" inputmode="decimal" min="4" max="90" step="1" value="30"><em>km afdaling</em></label>
+      </div>
+      <div class="row" id="crawlrow" hidden>
+        <label>Skiën<input id="kmCrawl" type="number" inputmode="decimal" min="3" max="60" step="1" value="15"><em>km afdaling</em></label>
+        <label>Per hut<select id="stop"><option value="10">10 min</option><option value="15">15 min</option><option value="20" selected>20 min</option><option value="30">30 min</option></select></label>
+      </div>
+      <p class="hint" id="crawlhint" hidden>Zoveel mogelijk hutten en bars op één dag, binnen de km die jullie willen skiën. Liften tellen niet mee. Rond de lunch wordt één stop een restaurant voor de lunch. Hutten met 1 of 2 sterren worden overgeslagen.</p>
+      <p class="hint" id="fillhint" hidden>De planner vult de tijd: skiën vanaf de start tot de lunch, en na de lunch tot het einde van de dag, met een pauze om de ±75 minuten.</p>
+      <div class="row">
+        <div class="field"><span class="flabel">Einde van de dag</span>
+          <div class="seg" role="radiogroup" aria-label="Einde van de dag">
+            <label><input type="radio" name="end" id="e-apres" value="apres" checked><span>Après-ski</span></label>
+            <label><input type="radio" name="end" id="e-hotel" value="hotel"><span>Hotel</span></label>
+          </div>
+          <em class="fnote">Après-ski: altijd een bar van waaruit je zonder lift naar het hotel skiet.</em>
+        </div>
+        <label>Zwarte pistes<select id="black"><option value="none">Geen</option><option value="some" selected>Af en toe</option><option value="more">Graag</option></select></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="sunplan" checked> Zon opzoeken</label>
+      <p class="hint" style="margin-top:2px">Liefst de flanken die op dat uur in de zon liggen (’s ochtends oost, ’s middags zuid, later west). Staat vanzelf uit als het grijs weer is.</p>
+      <details class="more">
+        <summary>Dagritme en tempo</summary>
+        <div class="row">
+          <label>Vertrek hotel<input id="start" type="time" value="09:00"></label>
+          <label>Lunch om<input id="lunchAt" type="time" value="13:00"></label>
+          <label>Lunch<select id="lunch"><option value="45">45 min</option><option value="60" selected>1 uur</option><option value="75">1¼ uur</option><option value="90">1½ uur</option></select></label>
+        </div>
+        <div class="row">
+          <label>Einde om<input id="endAt" type="time" value="16:00"></label>
+          <label>Pauze<select id="pause"><option value="0">Geen</option><option value="15">15 min</option><option value="20" selected>20 min</option><option value="30">30 min</option></select><em>om de ±75 min</em></label>
+          <label>Tempo<select id="tempo"><option value="0.8">Rustig</option><option value="1" selected>Normaal</option><option value="1.25">Sportief</option></select></label>
+        </div>
+      </details>
+      <div class="btns"><button type="submit" class="primary" id="go">Plan route</button><button type="button" id="again">Andere route</button></div>
+    </form>
+    <div id="result"></div>
+  </section>
+
+  <!-- KAART -->
+  <section id="v-map" class="view" hidden>
+    <div class="mapwrap">
+      <svg id="map" role="img" aria-label="Pistekaart"></svg>
+      <details class="legend" id="legend">
+        <summary>Legende</summary>
+        <div class="lg">
+          <div class="lgk"><i style="background:var(--blue)"></i>Blauw</div>
+          <div class="lgk"><i style="background:var(--red)"></i>Rood</div>
+          <div class="lgk"><i style="background:var(--black)"></i>Zwart</div>
+          <div class="lgk"><i style="background:repeating-linear-gradient(90deg,var(--red) 0 5px,transparent 5px 8px)"></i>Skiroute</div>
+          <div class="lgk"><i style="background:var(--lift);height:2px"></i>Lift</div>
+          <label><input type="checkbox" data-layer="done" checked><i style="background:var(--green)"></i>Gedane pistes (groen)</label>
+          <label><input type="checkbox" data-layer="rest" checked><i class="dotk" style="background:#e8890c"></i>Restaurants &amp; hutten</label>
+          <label><input type="checkbox" data-layer="bar" checked><i class="dotk" style="background:#168a9c"></i>Bars</label>
+          <label><input type="checkbox" data-layer="apres" checked><i class="dotk" style="background:#d6246e"></i>Après-ski bars</label>
+          <label><input type="checkbox" data-layer="fun" checked><i class="dotk" style="background:#7c3aed"></i>Funparks &amp; speciaal</label>
+          <label><input type="checkbox" data-layer="refs" checked>Pistenummers &amp; liftnamen</label>
+          <label><input type="checkbox" data-layer="relief" checked>Bergen (reliëf)</label>
+        </div>
+      </details>
+      <div class="mapctl"><button id="zin" aria-label="Inzoomen">+</button><button id="zout" aria-label="Uitzoomen">−</button><button id="zall" aria-label="Hele gebied">▢</button><button id="zme" aria-label="Mijn positie">◎</button><button id="zhome" class="home" aria-label="Snelste weg naar het hotel" title="Snelste weg naar het hotel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.8V20h4.5v-5.5h4V20h4.5V9.8"/></svg></button></div>
+      <div id="followbar" class="followbar" hidden></div>
+      <div id="sheet" class="sheet" hidden></div>
+    </div>
+  </section>
+
+  <!-- GROEP -->
+  <section id="v-group" class="view" hidden>
+    <div id="team" class="card"></div>
+    <div class="card">
+      <h2>Mijn positie</h2>
+      <p class="meline" id="meline" hidden></p>
+      <div class="row" id="meform"><label>Mijn naam<input id="myname" maxlength="16" placeholder="bv. Stijn"></label>
+      <label>Kleur<select id="mycolor"></select></label></div>
+      <label class="switch"><input type="checkbox" id="share" role="switch"><span>Mijn positie delen met de groep</span></label>
+      <p class="hint" id="sharehint"></p>
+    </div>
+    <div id="people"></div>
+    <div id="passes" class="card"></div>
+  </section>
+
+  <!-- HUTTEN -->
+  <section id="v-huts" class="view" hidden>
+    <div class="card">
+      <label>Zoek hut of sector<input id="hq" type="search" placeholder="bv. Almstadl, Wagrain"></label>
+      <label class="chk"><input type="checkbox" id="onlyapres"> Alleen après-ski</label>
+      <label class="chk v"><input type="checkbox" id="onlynew"> Nog niet bezocht</label>
+    </div>
+    <div id="hutlist"></div>
+  </section>
+
+  <!-- VOORTGANG -->
+  <!-- WEER -->
+  <section id="v-wx" class="view" hidden>
+    <div class="card wx" id="wx"></div>
+    <div class="card" id="suncard"></div>
+  </section>
+
+  <!-- WEBCAMS -->
+  <section id="v-cams" class="view" hidden>
+    <div id="cams"></div>
+  </section>
+
+  <section id="v-drink" class="view" hidden>
+    <div class="card" id="orderbox"></div>
+    <div id="drinklist"></div>
+  </section>
+
+  <section id="v-sos" class="view" hidden>
+    <div class="card sosloc" id="sosloc"></div>
+    <div id="soslist"></div>
+  </section>
+
+  <section id="v-done" class="view" hidden>
+    <div id="mystats"></div>
+    <div id="badges"></div>
+    <div id="progress"></div>
+  </section>
+</main>
+
+<button type="button" id="fabhome" class="fabhome" aria-label="Ski naar het hotel" hidden>🏠</button>
+<nav class="tabs" aria-label="Schermen">
+  <button data-v="plan" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Vandaag</button>
+  <button data-v="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 3.5 6.8v12.7L9 17.2l6 2.3 5.5-2.3V4.5L15 6.8 9 4.5zM9 4.5v12.7M15 6.8v12.7"/></svg>Kaart</button>
+  <button data-v="wx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5h10a3.8 3.8 0 0 0 .5-7.57A5.5 5.5 0 0 0 7 10.2a4.2 4.2 0 0 0 0 8.3z"/><path d="M15.5 4.5v1.2M19.6 6.4l-.85.85M21.3 10.5h-1.2"/></svg>Weer</button>
+  <button data-v="cams"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/></svg>Cams</button>
+  <button data-v="drink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8h9.5v11a2 2 0 0 1-2 2H7.5a2 2 0 0 1-2-2zM15 10.5h2a2 2 0 0 1 2 2v2.5a2 2 0 0 1-2 2h-2M5.5 8c-.3-2.4 1.8-3.8 3.7-2.9C10 3.4 12.6 3.3 13.6 5c1.6-.2 2.2 1.6 1.4 3M8.5 11.5v6M12 11.5v6"/></svg>Dorst!</button>
+  <button data-v="group"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.3"/><path d="M2.8 20c0-3.4 2.8-5.8 6.2-5.8s6.2 2.4 6.2 5.8"/><circle cx="17.2" cy="9" r="2.6"/><path d="M16.5 14.4c2.8.2 4.8 2.3 4.8 5.1"/></svg>Groep</button>
+  <button data-v="huts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.6V20h13V9.6M10 20v-5.2h4V20"/></svg>Hutten</button>
+  <button data-v="done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M10 20V9M15 20v-5M20 20V5" stroke-width="2.4"/></svg>Stats</button>
+  <button data-v="sos" class="sostab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v9M7.5 12h9" stroke-width="2.4"/></svg>SOS</button>
+</nav>
+
+<div id="viewer" class="viewer" hidden></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<div id="ask" class="ask" role="alertdialog" aria-live="assertive" hidden></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

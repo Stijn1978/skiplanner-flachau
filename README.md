@@ -26,6 +26,7 @@ python3 tools/export_excursion.py           # uitstapdagen -> app/data/zauchense
 python3 tools/fetch_labels.py    # bergtoppen en dorpen -> data/labels.json
 python3 tools/make_specials.py   # funparks, rodelbanen, snelheidsmeting, wedstrijdpistes -> data/specials.json
 python3 tools/make_basemap.py    # reliëfkaart + labels + specials -> app/data/*-relief.jpg (na de exports)
+python3 tools/make_sun.py        # zon/schaduw per pistestuk (eind januari, 8:30–16:30) -> app/data/sun.json (na de exports)
 python3 tools/encrypt_team.py    # leden (private/members.json + groep.webp) -> app/data/team.enc (versleuteld)
 node app/test/plan.test.mjs      # routeplanner testen (3 gesimuleerde dagen)
 ```
@@ -110,11 +111,31 @@ Zauchensee–Flachauwinkl (start dalstation Highliner I) en Obertauern (start Ze
 
 ## Weer
 
-Kaart *Weer* bovenaan *Vandaag*: Open-Meteo (gratis, zonder sleutel), dal en top van het gebied, 16 dagen vooruit, op de gsm bewaard en elk uur ververst.
+Tab **Weer**: Open-Meteo (gratis, zonder sleutel), dal en top van het gebied, 16 dagen vooruit, op de gsm bewaard en elk uur ververst.
 Temperatuur, wind en rukwind boven, zicht, verse sneeuw (24 u) en zon. Bij rukwind ≥ 60 km/u of ≥ 3 uur mist boven houdt de planner de route lager
 (pistes en liften boven ±55 % tussen dal en top worden gemeden; in Flachau ±1500 m). Uit te zetten met het vinkje in de weerkaart.
 
-## Statistieken en badges (tab Voortgang)
+## Zon en schaduw
+
+- `tools/make_sun.py` rekent voor elk pistestuk uit of het in de zon ligt, elk half uur van 8:30 tot 16:30, voor 26 januari 2027:
+  stand van de zon (NOAA) + hoogtemodel (AWS Terrain Tiles, ±13 m). Schaduw van de helling zelf én van bergen ertegenover (tot 15 km).
+  Resultaat: `app/data/sun.json` (een bitmasker per segment, ±22 kB). De zonnestand verschuift in één week maar een paar minuten.
+- Tab **Weer**, kaart *Zon & schaduw*: kaart met de pistes in geel (zon) of blauwgrijs (schaduw), een schuif om het uur te kiezen,
+  en per sector het deel van de pistes in de zon ’s ochtends, ’s middags en in de namiddag (welke flanken). Wolken: bewolking per uur uit Open-Meteo.
+- Planner, schakelaar **Zon opzoeken** (standaard aan): pistes die op dat uur in de schaduw liggen tellen zwaarder door, ook als verbinding;
+  zonnige pistes worden liever gekozen (Flachau: ±70 % → ±97 % van de pistemeters in de zon). In het dagverloop staat per afdaling *zon*, *half* of *schaduw*.
+  Bij grijs weer (gem. ≥ 80 % bewolking of mist) staat het vanzelf uit.
+
+## Webcams
+
+Tab **Cams**: de webcams van Snow Space Salzburg (Flachau Flying Cam, Achterjet, Flying Mozart 360°, Grafenberg, Gernkogel) als stilstaand beeld
+van snow-space.com (elke 10 min vers, tik voor groot) met een knop **Live** naar feratel/Panomax. Plus links naar Zauchensee en Obertauern.
+
+## Aftellen
+
+Bovenaan *Vandaag* telt een klok af naar zaterdag 23 januari 2027. Tijdens de reis staat er *dag X van 8*, daarna verdwijnt hij.
+
+## Statistieken en badges (tab Stats)
 
 - **Mijn skidag:** de app neemt je gps-spoor op (schakelaar *Mijn skidag opnemen*) en rekent: km afdaling en lift, hoogtemeters, afdalingen,
   topsnelheid, gemiddelde snelheid, tijd skiën/lift/pauze, eerste lift, snelste afdaling (met pistenaam). Per dag en voor de hele week.
