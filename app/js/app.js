@@ -1,6 +1,6 @@
 import { Planner, fromSec, toSec } from './planner.js';
 import { SkiMap, esc, ICON, HUT_STYLE, SPECIAL_STYLE, hutKind, personIcon } from './map.js';
-import { Group, COLORS, INTERVAL } from './group.js';
+import { Group, COLORS, INTERVAL, inSkiArea } from './group.js';
 import { Sync } from './sync.js';
 import { Tracker, emptyDay, summary } from './stats.js';
 import { fetchWeather, daySummary, days, wxLabel, cloudAt } from './weather.js';
@@ -996,14 +996,20 @@ function renderSun() {
 // ---------- statistieken (gps-spoor van deze gsm) ----------
 const trackers = {};
 let statDays = store.get('stats', {});     // { datum: dag (zie stats.js) } van mij
+// alleen echte skidagen: geen dagen vóór de reis (testen thuis) en geen lege dagen
+const STATS_FROM = '2027-01-20';
+for (const d of Object.keys(statDays)) { const x = summary(statDays[d], null); if (d < STATS_FROM || (!x.skiKm && !x.runs && !x.downM)) delete statDays[d]; }
+store.set('stats', statDays);
 let watchDays = store.get('watch', {});    // { datum: { skiKm, downM, maxKmh, runs } } manueel van het horloge
 let statSaveT = 0, statDay = null;
 const recOn = () => store.get('rec', true);
 function recordFix(rec) {
-  if (!recOn()) return;
+  if (!recOn() || !inSkiArea(rec.lat, rec.lon)) return;      // stats alleen in het skigebied, niet thuis of onderweg
+  const d = today(); if (d < STATS_FROM) return;
   const tr = trackers[S.area] ??= new Tracker(net);
-  const d = today(), day = statDays[d] ??= emptyDay();
+  const day = statDays[d] || emptyDay();
   if (!tr.add({ lat: rec.lat, lon: rec.lon, acc: rec.acc, t: rec.t ?? rec.ts, speed: rec.speed, alt: rec.alt }, day)) return;
+  statDays[d] = day;
   const now = Date.now();
   if (now - statSaveT > 20e3) { statSaveT = now; store.set('stats', statDays); checkBadges(); if (!$('#v-done').hidden) renderStats(); }
 }
@@ -1021,6 +1027,7 @@ function renderStats() {
   const week = dates.map(mySum).reduce((a, x) => ({ skiKm: a.skiKm + x.skiKm, downM: a.downM + x.downM, runs: a.runs + x.runs, maxKmh: Math.max(a.maxKmh, x.maxKmh), skiMin: a.skiMin + x.skiMin }), { skiKm: 0, downM: 0, runs: 0, maxKmh: 0, skiMin: 0 });
   const w = watchDays[statDay] || {};
   el.innerHTML = `<div class="card"><h2>Mijn skidag</h2>
+    ${!dates.length ? `<p class="hint">Nog geen skidagen. Je stats verschijnen vanaf je eerste skidag in het skigebied (vanaf 23 januari). Thuis of onderweg wordt niets opgenomen.</p>` : `
     ${dates.length > 1 ? `<div class="daychips">${dates.map(d => `<button type="button" data-day="${d}" class="${d === statDay ? 'on' : ''}">${esc(dn(d))}</button>`).join('')}</div>` : `<p class="hint">${esc(dn(statDay))}</p>`}
     <div class="stats st6">
       <div><b>${n1(s.skiKm)} km</b><span>afdaling${s.watch && w.skiKm != null ? ' ⌚' : ''}</span></div>
@@ -1030,7 +1037,7 @@ function renderStats() {
       <div><b>${n1(s.avgKmh)} km/u</b><span>gemiddeld op de piste</span></div>
       <div><b>${n1(s.liftKm)} km</b><span>met de lift</span></div>
     </div>
-    <p class="hint">Tijd: ${hm(s.skiMin)} skiën · ${hm(s.liftMin)} lift · ${hm(s.pauseMin)} pauze en wachten${s.firstLift != null ? ` · eerste lift ${hm(s.firstLift)}` : ''}</p>
+    <p class="hint">Tijd: ${hm(s.skiMin)} skiën · ${hm(s.liftMin)} lift · ${hm(s.pauseMin)} pauze en wachten${s.firstLift != null ? ` · eerste lift ${hm(s.firstLift)}` : ''}</p>`}
     ${s.best ? `<p>Snelste afdaling: <b>${esc(s.best.name)}</b>, ${n1(s.best.kmh)} km/u gemiddeld (${n1(s.best.km)} km, ${s.best.down} hm)</p>` : ''}
     ${dates.length > 1 ? `<p class="hint"><b>Hele week:</b> ${n1(week.skiKm)} km · ${week.downM.toLocaleString('nl-BE')} hm · ${week.runs} afdalingen · top ${n1(week.maxKmh)} km/u</p>` : ''}
     <label class="switch"><input type="checkbox" id="recsw" role="switch" ${recOn() && group.users.has('rec') ? 'checked' : ''}><span>Mijn skidag opnemen (gps)</span></label>
