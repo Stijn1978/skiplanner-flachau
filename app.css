@@ -463,3 +463,10 @@ svg.sunmode .lift{opacity:.35}
 .camlink span{color:var(--mute);font-size:20px}
 .viewer .btns{display:flex;gap:8px;margin-top:10px}
 .viewer .btns>*{flex:1}
+
+/* kleine schakelaar (uitstapdagen) */
+.chk.mini-chk{min-height:32px;margin-top:0;font-size:15px;gap:9px}
+.chk.mini-chk small{color:var(--mute);font-size:13px}
+.chk.mini-chk input{width:38px;min-height:23px;height:23px;border-radius:12px}
+.chk.mini-chk input::after{width:19px;height:19px;top:2px;left:2px}
+.chk.mini-chk input:checked::after{left:17px}
