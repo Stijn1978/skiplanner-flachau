@@ -26,7 +26,6 @@
 <main>
   <!-- VANDAAG -->
   <section id="v-plan" class="view">
-    <div class="card wx" id="wx"></div>
     <div class="card">
       <label class="chk"><input type="checkbox" id="exc"> Uitstapdagen tonen (Zauchensee, Obertauern)</label>
       <div class="seg" id="areas" role="radiogroup" aria-label="Skigebied" hidden style="margin-top:10px">
@@ -143,6 +142,11 @@
   </section>
 
   <!-- VOORTGANG -->
+  <!-- WEER -->
+  <section id="v-wx" class="view" hidden>
+    <div class="card wx" id="wx"></div>
+  </section>
+
   <section id="v-drink" class="view" hidden>
     <div class="card" id="orderbox"></div>
     <div id="drinklist"></div>
@@ -164,6 +168,7 @@
 <nav class="tabs" aria-label="Schermen">
   <button data-v="plan" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Vandaag</button>
   <button data-v="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 3.5 6.8v12.7L9 17.2l6 2.3 5.5-2.3V4.5L15 6.8 9 4.5zM9 4.5v12.7M15 6.8v12.7"/></svg>Kaart</button>
+  <button data-v="wx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5h10a3.8 3.8 0 0 0 .5-7.57A5.5 5.5 0 0 0 7 10.2a4.2 4.2 0 0 0 0 8.3z"/><path d="M15.5 4.5v1.2M19.6 6.4l-.85.85M21.3 10.5h-1.2"/></svg>Weer</button>
   <button data-v="drink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8h9.5v11a2 2 0 0 1-2 2H7.5a2 2 0 0 1-2-2zM15 10.5h2a2 2 0 0 1 2 2v2.5a2 2 0 0 1-2 2h-2M5.5 8c-.3-2.4 1.8-3.8 3.7-2.9C10 3.4 12.6 3.3 13.6 5c1.6-.2 2.2 1.6 1.4 3M8.5 11.5v6M12 11.5v6"/></svg>Dorst!</button>
   <button data-v="group"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.3"/><path d="M2.8 20c0-3.4 2.8-5.8 6.2-5.8s6.2 2.4 6.2 5.8"/><circle cx="17.2" cy="9" r="2.6"/><path d="M16.5 14.4c2.8.2 4.8 2.3 4.8 5.1"/></svg>Groep</button>
   <button data-v="huts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.6V20h13V9.6M10 20v-5.2h4V20"/></svg>Hutten</button>

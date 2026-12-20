@@ -205,7 +205,7 @@ async function boot() {
 // ---------- tabs ----------
 function initTabs() {
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.dataset.v));
-  const v = location.hash.slice(1); if (['plan', 'map', 'drink', 'group', 'huts', 'done', 'sos'].includes(v)) show(v);
+  const v = location.hash.slice(1); if (['plan', 'map', 'wx', 'drink', 'group', 'huts', 'done', 'sos'].includes(v)) show(v);
   addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h) show(h, false); });
 }
 function show(v, push = true) {
