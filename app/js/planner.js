@@ -8,6 +8,7 @@ const LIFT_WAIT = 180;                                           // wachten + in
 
 export class Planner {
   constructor(net, { tempo = 1 } = {}) {
+    this.rawSegs = net.segs;     // originele segmenten (zon/schaduw is per origineel segment berekend)
     net = { ...net, segs: fineSegs(net) };   // elk kaartpunt wordt een knoop: hutten/GPS kunnen overal op een piste liggen
     this.net = net;
     this.tempo = tempo;            // 0.8 = rustig, 1 = normaal, 1.25 = sportief
@@ -47,6 +48,29 @@ export class Planner {
     for (const s of net.segs) { len[s[2]] += s[3]; if (Math.max(net.nodes[s[0]][2] ?? 0, net.nodes[s[1]][2] ?? 0) > this.highEle) hiLen[s[2]] += s[3]; }
     this.highFrac = Float32Array.from(len, (L, i) => L ? hiLen[i] / L : 0);
     this.lowMode = false;
+    this.sun = null;               // zon per edge en tijdslot (zie setSun); sunOn: de planner zoekt de zon op
+    this.sunOn = false;
+  }
+  /** sun = { t0:'08:30', step:30, n:17 }, masks = bitmasker per origineel segment (bit k = zon op t0 + k·step). */
+  setSun(sun, masks) {
+    if (!sun || !masks || masks.length !== this.rawSegs.length) { this.sun = null; return; }
+    const E = this.net.edges.length, n = sun.n, f = new Float32Array(E * n), L = new Float64Array(E);
+    this.rawSegs.forEach((s, i) => { const ei = s[2], len = s[3], m = masks[i]; L[ei] += len; for (let k = 0; k < n; k++) if (m & (1 << k)) f[ei * n + k] += len; });
+    for (let ei = 0; ei < E; ei++) if (L[ei]) for (let k = 0; k < n; k++) f[ei * n + k] /= L[ei];
+    this.sun = { t0: toSec(sun.t0), step: sun.step * 60, n, f };
+  }
+  // deel van de pistemeters van een route in de zon (bij helder weer), 0–1; null zonder zondata
+  sunShare(steps) {
+    if (!this.sun) return null;
+    let a = 0, b = 0;
+    for (const st of steps) { if (!this.isPiste(st.ei)) continue; const L = this.net.segs[st.si][3]; b += L; a += L * this.sunAt(st.ei, (st.t0 + st.t1) / 2); }
+    return b ? a / b : null;
+  }
+  // deel (0–1) van edge ei in de zon om t (seconden sinds middernacht), bij helder weer
+  sunAt(ei, t) {
+    const S = this.sun; if (!S) return null;
+    const k = Math.max(0, Math.min(S.n - 1, Math.round((t - S.t0) / S.step)));
+    return S.f[ei * S.n + k];
   }
   isHigh(ei) { return this.lowMode && (this.net.edges[ei].k === 'l' ? this.edgeTop[ei] > this.highEle : this.highFrac[ei] > 0.4); }
   highPen(ei) { return this.lowMode ? (this.net.edges[ei].k === 'l' ? (this.edgeTop[ei] > this.highEle ? 4 : 1) : 1 + 4 * this.highFrac[ei]) : 1; }
@@ -144,7 +168,9 @@ export class Planner {
     const rnd = mulberry(opts.seed ?? 1);
     const blackPen = black === 'none' ? 6 : black === 'some' ? 1.5 : 1;
     const hp = ei => this.highPen(ei);
-    const pen = ei => (this.isPiste(ei) ? ((done.has(ei) || today.has(ei)) ? 1.6 : 1) * (this.isBlack(ei) ? blackPen : 1) : 1) * hp(ei);
+    // zon opzoeken: pistes in de schaduw (op het huidige uur) tellen zwaarder door, ook als verbinding
+    const shade = ei => this.sunOn && this.sun && this.isPiste(ei) ? 1 + 0.8 * (1 - this.sunAt(ei, t)) : 1;
+    const pen = ei => (this.isPiste(ei) ? ((done.has(ei) || today.has(ei)) ? 1.6 : 1) * (this.isBlack(ei) ? blackPen : 1) : 1) * hp(ei) * shade(ei);
     const toHome = this.dijkstra(home, { reverse: true, penalty: ei => (this.isPiste(ei) && this.isBlack(ei) ? blackPen : 1) * hp(ei) });
     let pos = opts.start ?? net.base.node, km = 0, liftKm = 0, walkM = 0, blackKm = 0;
     const steps = [], pauses = [];
@@ -183,7 +209,8 @@ export class Planner {
         const pauseLeft = P && t + D.tm[s0] + eT - lastBreak > P.every ? P.min : 0;
         if (t + D.tm[s0] + eT + homeT + pauseLeft > limit) continue;
         // kilometers nieuwe piste per minuut, met wat toeval voor variatie; zwart iets minder graag
-        const score = (eKm + D.fresh[s0]) / (D.dist[s0] + eT + 60) * (0.85 + 0.3 * rnd()) * (isBlack && black === 'some' ? 0.5 : 1);
+        const score = (eKm + D.fresh[s0]) / (D.dist[s0] + eT + 60) * (0.85 + 0.3 * rnd()) * (isBlack && black === 'some' ? 0.5 : 1)
+          * (this.sunOn && this.sun ? 0.2 + 1.6 * this.sunAt(ei, t + D.tm[s0] + eT / 2) ** 1.5 : 1);   // zon opzoeken: zonnige pistes veel liever dan schaduw
         if (score > bestScore) { bestScore = score; best = { ei, s0 }; }
        }
       }

@@ -26,6 +26,7 @@
 <main>
   <!-- VANDAAG -->
   <section id="v-plan" class="view">
+    <div class="card countdown" id="countdown" hidden></div>
     <div class="card">
       <label class="chk"><input type="checkbox" id="exc"> Uitstapdagen tonen (Zauchensee, Obertauern)</label>
       <div class="seg" id="areas" role="radiogroup" aria-label="Skigebied" hidden style="margin-top:10px">
@@ -71,6 +72,8 @@
         </div>
         <label>Zwarte pistes<select id="black"><option value="none">Geen</option><option value="some" selected>Af en toe</option><option value="more">Graag</option></select></label>
       </div>
+      <label class="chk"><input type="checkbox" id="sunplan" checked> Zon opzoeken</label>
+      <p class="hint" style="margin-top:2px">Liefst de flanken die op dat uur in de zon liggen (’s ochtends oost, ’s middags zuid, later west). Staat vanzelf uit als het grijs weer is.</p>
       <details class="more">
         <summary>Dagritme en tempo</summary>
         <div class="row">
@@ -145,6 +148,12 @@
   <!-- WEER -->
   <section id="v-wx" class="view" hidden>
     <div class="card wx" id="wx"></div>
+    <div class="card" id="suncard"></div>
+  </section>
+
+  <!-- WEBCAMS -->
+  <section id="v-cams" class="view" hidden>
+    <div id="cams"></div>
   </section>
 
   <section id="v-drink" class="view" hidden>
@@ -169,10 +178,11 @@
   <button data-v="plan" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Vandaag</button>
   <button data-v="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 3.5 6.8v12.7L9 17.2l6 2.3 5.5-2.3V4.5L15 6.8 9 4.5zM9 4.5v12.7M15 6.8v12.7"/></svg>Kaart</button>
   <button data-v="wx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5h10a3.8 3.8 0 0 0 .5-7.57A5.5 5.5 0 0 0 7 10.2a4.2 4.2 0 0 0 0 8.3z"/><path d="M15.5 4.5v1.2M19.6 6.4l-.85.85M21.3 10.5h-1.2"/></svg>Weer</button>
+  <button data-v="cams"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/></svg>Cams</button>
   <button data-v="drink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8h9.5v11a2 2 0 0 1-2 2H7.5a2 2 0 0 1-2-2zM15 10.5h2a2 2 0 0 1 2 2v2.5a2 2 0 0 1-2 2h-2M5.5 8c-.3-2.4 1.8-3.8 3.7-2.9C10 3.4 12.6 3.3 13.6 5c1.6-.2 2.2 1.6 1.4 3M8.5 11.5v6M12 11.5v6"/></svg>Dorst!</button>
   <button data-v="group"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.3"/><path d="M2.8 20c0-3.4 2.8-5.8 6.2-5.8s6.2 2.4 6.2 5.8"/><circle cx="17.2" cy="9" r="2.6"/><path d="M16.5 14.4c2.8.2 4.8 2.3 4.8 5.1"/></svg>Groep</button>
   <button data-v="huts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.6V20h13V9.6M10 20v-5.2h4V20"/></svg>Hutten</button>
-  <button data-v="done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M10 20V9M15 20v-5M20 20V5" stroke-width="2.4"/></svg>Voortgang</button>
+  <button data-v="done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M10 20V9M15 20v-5M20 20V5" stroke-width="2.4"/></svg>Stats</button>
   <button data-v="sos" class="sostab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v9M7.5 12h9" stroke-width="2.4"/></svg>SOS</button>
 </nav>
 

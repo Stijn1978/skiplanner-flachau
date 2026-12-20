@@ -113,3 +113,14 @@ import { Tracker, emptyDay, summary } from '../js/stats.js';
   console.log(`\nDoel sector: lunch ${r1.lunch.n} (${net.sectors[alp]}) · doel hut: lunch ${r2.lunch.n}, ${fromSec(r2.am.t1)}`);
   console.log('OK doel');
 }
+
+// zon opzoeken: meer pistemeters in de zon dan zonder (data/sun.json, tools/make_sun.py)
+{
+  const sun = JSON.parse(readFileSync(new URL('../data/sun.json', import.meta.url)));
+  const Q = new Planner(net); Q.setSun(sun, sun.areas.main);
+  const share = on => { Q.sunOn = on; let x = 0; for (let s = 1; s <= 3; s++) { const r = Q.planDay({ kmAM: 15, kmPM: 12, seed: s }); x += Q.sunShare([...r.am.steps, ...r.pm.steps]); } return x / 3; };
+  const off = share(false), on = share(true);
+  if (!(on > off + 0.05)) throw new Error(`zon opzoeken helpt niet: ${off} → ${on}`);
+  console.log(`\nZon: ${Math.round(off * 100)}% van de pistemeters in de zon, met “zon opzoeken” ${Math.round(on * 100)}%`);
+  console.log('OK zon');
+}

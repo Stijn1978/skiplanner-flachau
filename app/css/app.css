@@ -418,3 +418,48 @@ button.danger{color:var(--red)}
 .top h1 .logo{width:34px;height:34px;border-radius:8px;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .tabs button{font-size:9.5px;letter-spacing:-.01em}
 .tabs button svg{width:24px;height:24px}
+
+/* aftellen */
+.countdown{background:linear-gradient(135deg,#0b2545,#13315c 55%,#1d4e89);color:#fff}
+.countdown .cdtitle{font-size:17px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.countdown .cdtitle small{font-size:13px;font-weight:400;opacity:.75}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.cd div{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 4px;text-align:center}
+.cd b{display:block;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.cd span{font-size:12px;opacity:.8}
+
+/* zon en schaduw */
+svg.sunmode .piste{stroke-dasharray:none}
+svg.sunmode .piste.sun{stroke:#ffb800;stroke-width:3.2}
+svg.sunmode .piste.shade{stroke:light-dark(#4a5a7a,#7f8fb0);stroke-width:2.4;opacity:.85}
+svg.sunmode .lift{opacity:.35}
+.sunmini{height:280px}
+.sunbar{display:flex;align-items:center;gap:12px;margin:4px 0 2px}
+.sunbar b{font-size:22px;font-variant-numeric:tabular-nums;min-width:58px}
+.sunbar input[type=range]{flex:1;accent-color:#ffb800;min-height:30px}
+.sw{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.sw.sun{background:#ffb800}.sw.shade{background:#4a5a7a}
+.suntab{width:100%;border-collapse:separate;border-spacing:3px;font-size:13px;margin:6px 0}
+.suntab th{text-align:left;font-weight:500;padding:2px 4px}
+.suntab thead th{text-align:center;font-weight:600}
+.suntab thead th small{display:block;font-weight:400;color:var(--mute);font-size:11px}
+.suntab td{text-align:center;border-radius:8px;padding:6px 2px;background:color-mix(in srgb,#ffb800 calc(var(--s) * 85%),light-dark(#e3e7ef,#2a3344));font-variant-numeric:tabular-nums;font-weight:600}
+.suntag{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:9px;margin-left:6px;vertical-align:2px}
+.suntag.sun{background:#ffb80033;color:light-dark(#8a5d00,#ffcf4d)}
+.suntag.half{background:#ffb80018;color:light-dark(#8a6a2a,#e0c27a)}
+.suntag.shade{background:light-dark(#4a5a7a22,#7f8fb033);color:light-dark(#4a5a7a,#aab6cf)}
+
+/* webcams */
+.cam{padding:0;overflow:hidden}
+.camimg{display:block;width:100%;padding:0;border:0;background:light-dark(#dde3ea,#222a33);aspect-ratio:613/345;border-radius:0;min-height:0}
+.camimg img{display:block;width:100%;height:100%;object-fit:cover}
+.camrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px}
+.camrow small{display:block;color:var(--mute);font-size:13px}
+.camrow .camerr{display:none;color:var(--red)}
+.cam.off .camerr{display:block}
+.cam.off .camimg img{visibility:hidden}
+.camlink{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:.5px solid var(--line);color:var(--tint);text-decoration:none;font-size:16px}
+.camlink:last-of-type{border-bottom:0}
+.camlink span{color:var(--mute);font-size:20px}
+.viewer .btns{display:flex;gap:8px;margin-top:10px}
+.viewer .btns>*{flex:1}

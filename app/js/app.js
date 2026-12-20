@@ -3,7 +3,7 @@ import { SkiMap, esc, ICON, HUT_STYLE, SPECIAL_STYLE, hutKind, personIcon } from
 import { Group, COLORS, INTERVAL } from './group.js';
 import { Sync } from './sync.js';
 import { Tracker, emptyDay, summary } from './stats.js';
-import { fetchWeather, daySummary, days, wxLabel } from './weather.js';
+import { fetchWeather, daySummary, days, wxLabel, cloudAt } from './weather.js';
 import * as pass from './skipass.js';
 
 const $ = s => document.querySelector(s);
@@ -116,8 +116,12 @@ const access = () => ACCESS[S.area] || ACCESS.main;
 const skiStart = f => fromSec(toSec(f.start || '09:00') + access().to * 60);    // eerste lift = vertrek hotel + heenweg
 const AREAS = { main: 'data/net.json', zauchensee: 'data/zauchensee.json', obertauern: 'data/obertauern.json' };
 const cache = {};
+// zon en schaduw per pistestuk (tools/make_sun.py): eind januari, elk half uur van 8:30 tot 16:30
+let sunJ;
+const sunData = () => sunJ ??= fetch('data/sun.json').then(r => r.ok ? r.json() : null).catch(() => null);
 async function setArea(id) {
   if (!cache[id]) { const n = await (await fetch(AREAS[id])).json(); cache[id] = { net: n, P: new Planner(n) }; }
+  if (!cache[id].sun) { const j = await sunData(); if (j?.areas?.[id]) { cache[id].P.setSun(j, j.areas[id]); cache[id].sun = j.areas[id]; } }
   S.area = id; net = cache[id].net; P = cache[id].P;
   loadDone();
   plan = null; planSteps = []; setFollow(false); $('#result').innerHTML = '';
@@ -196,7 +200,7 @@ async function boot() {
   group = new Group({ me: S.me, sync: sync.configured ? sync : null, onChange: renderGroup, onFix: onFix });
   await setArea('main');
   restoreForm();
-  fillDest(); initSkiTo(); renderPasses(); initDrinks(); initStats(); initRooms(); initTabs(); initAreas(); initPlan(); initGroup(); initHuts(); renderTeam(); renderProgress();
+  initCountdown(); fillDest(); initSkiTo(); renderPasses(); initDrinks(); initStats(); initRooms(); initTabs(); initAreas(); initPlan(); initGroup(); initHuts(); renderTeam(); renderProgress();
   restorePlan(); subscribeHuts(); checkBadges();
   if (store.get('sharing', false)) group.setSharing(true);
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.endsWith('claude.ai')) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -205,7 +209,7 @@ async function boot() {
 // ---------- tabs ----------
 function initTabs() {
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.dataset.v));
-  const v = location.hash.slice(1); if (['plan', 'map', 'wx', 'drink', 'group', 'huts', 'done', 'sos'].includes(v)) show(v);
+  const v = location.hash.slice(1); if (['plan', 'map', 'wx', 'cams', 'drink', 'group', 'huts', 'done', 'sos'].includes(v)) show(v);
   addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h) show(h, false); });
 }
 function show(v, push = true) {
@@ -218,6 +222,8 @@ function show(v, push = true) {
   if (v === 'drink') { forKey = null; renderDrinks(); }   // bij openen van Dorst! staat het altijd eerst op jezelf
   group?.need('sos', v === 'sos');      // positie voor de hulpdiensten
   if (v === 'sos') renderSOS();
+  if (v === 'wx') renderSun();
+  if (v === 'cams') renderCams();
   $('#fabhome').hidden = v !== 'huts';   // grote hotelknop altijd bij de hand (op Vandaag staat hij bovenaan)
 }
 
@@ -228,13 +234,14 @@ function formVals() {
   return { mode, end: $('#e-apres').checked ? 'apres' : 'hotel',
     kmAM: +$('#kmAM').value, kmPM: +$('#kmPM').value, kmDay: +$('#kmDay').value, kmCrawl: +$('#kmCrawl').value, stop: +$('#stop').value,
     start: $('#start').value || '09:00', lunchAt: $('#lunchAt').value || '13:00', lunch: +$('#lunch').value,
-    goal: $('#goal').value || '', endAt: $('#endAt').value || '16:00', pause: +$('#pause').value, tempo: +$('#tempo').value, black: $('#black').value };
+    goal: $('#goal').value || '', endAt: $('#endAt').value || '16:00', pause: +$('#pause').value, tempo: +$('#tempo').value, black: $('#black').value, sun: $('#sunplan').checked };
 }
 function restoreForm() {
   const f = S.form; if (!f) return toggleMode();
   const m = document.querySelector(`input[name=mode][value=${f.mode || 'half'}]`); if (m) m.checked = true;
   $('#e-apres').checked = f.end !== 'hotel'; $('#e-hotel').checked = f.end === 'hotel';
   for (const k of FIELDS) if (f[k] != null && $('#' + k)) $('#' + k).value = f[k];
+  $('#sunplan').checked = f.sun !== false;
   toggleMode();
 }
 function toggleMode() {
@@ -255,7 +262,7 @@ function planOpts(f, done) {
   return o;
 }
 function runPlan() {
-  const f = formVals(); f.low = wxLow(); S.form = f; store.set('form', f);
+  const f = formVals(); f.low = wxLow(); f.grey = wxGrey(); S.form = f; store.set('form', f);
   $('#go').textContent = 'Bezig…';
   setTimeout(() => {              // UI eerst laten tekenen
     makePlan(f, new Set(S.done));
@@ -270,6 +277,7 @@ function makePlan(f, done, avoid = badKeys(), seen = seenKeys()) {
   P.tempo = f.tempo;
   P.avoid = new Set(net.huts.filter(h => avoid.has(hutKey(h))));
   P.lowMode = !!f.low;                       // slecht weer: lager blijven
+  P.sunOn = f.sun !== false && !f.grey;      // zon opzoeken, behalve op een grijze dag
   plan = f.mode === 'crawl'
     ? P.planCrawl({ km: f.kmCrawl || 15, done, startTime: skiStart(f), lunchAt: f.lunchAt, lunchMin: f.lunch, endAt: f.endAt, end: f.end,
         black: f.black, stopMin: f.stop || 20, seed: S.seed, like: h => seen.has(hutKey(h)) ? 0.6 : 1 })   // liefst hutten waar we nog niet waren
@@ -300,8 +308,9 @@ function legsToRows(legs) {      // afdalingen samenvoegen tot één blok tussen
     if (l.k === 'l') { rows.push({ type: 'lift', t0: l.t0, name: l.name, len: l.len, liftType: l.t }); continue; }
     if (l.k === 'w') { if (l.len >= 50) rows.push({ type: 'walk', t0: l.t0, len: l.len }); continue; }   // kortere stukjes: wel geteld, niet getoond
     let r = rows[rows.length - 1];
-    if (!r || r.type !== 'run') { r = { type: 'run', t0: l.t0, len: 0, names: [], d: l.d }; rows.push(r); }
+    if (!r || r.type !== 'run') { r = { type: 'run', t0: l.t0, len: 0, names: [], d: l.d, sunL: 0 }; rows.push(r); }
     r.len += l.len;
+    if (P.sun && l.ei != null) r.sunL += l.len * P.sunAt(l.ei, l.t0);
     if ((RANK[l.d] ?? 0) > (RANK[r.d] ?? 0)) r.d = l.d;
     if (l.len >= 150 && l.name !== 'piste' && !r.names.some(n => n.name === l.name)) r.names.push({ name: l.name, d: l.d, r: net.edges[l.ei]?.r });
   }
@@ -323,7 +332,9 @@ function rowHtml(r) {
   if (r.type === 'back') { const A = access(); return `<li class="stop"><time>${fromSec(r.t0)}</time><i class="ic ${A.how === 'car' ? 'car' : 'walk'}"></i><div><b>Terug naar het hotel · aankomst ±${fromSec(r.t1)}</b>${r.apres ? '<small>(gerekend met ±1 uur après-ski)</small>' : ''}<small>${A.how === 'car' ? `skischoenen uit en ±${A.drive} min met de auto${r.apres ? ' · wie rijdt, drinkt niet bij de après-ski' : ''}` : `±${A.m} m te voet vanaf starjet 1, ±${A.back} min`}</small>${A.how === 'car' ? `<div class="btns"><a class="btnlink" href="https://www.google.com/maps/dir/?api=1&origin=${net.base.lat},${net.base.lon}&destination=${encodeURIComponent(HOTEL.addr)}&travelmode=driving" target="_blank" rel="noopener">Route terug</a></div>` : ''}</div></li>`; }
   if (r.type === 'home') return `<li class="stop"><time>${fromSec(r.t0)}</time><i class="ic home"></i><div><b>Terug aan ${esc(net.base.name)}</b></div></li>`;
   const names = r.names.length ? r.names.map(n => `<span class="pill" style="box-shadow:inset 3px 0 0 ${DCOL[n.d]}">${refBadge(n.r, n.d)}${esc(n.name)}</span>`).join('') : '<span class="pill">verbindingspiste</span>';
-  return `<li><time>${fromSec(r.t0)}</time><i class="ic" style="background:${DCOL[r.d] || '#888'}"></i><div><b>Afdaling · ${km(r.len)} km</b><div>${names}</div>${hutsLine(r)}</div></li>`;
+  const sf = P.sun && r.len ? r.sunL / r.len : null;
+  const sunTag = sf == null ? '' : sf >= 0.67 ? ' <span class="suntag sun">☀︎ zon</span>' : sf >= 0.34 ? ' <span class="suntag half">◐ half</span>' : ' <span class="suntag shade">schaduw</span>';
+  return `<li><time>${fromSec(r.t0)}</time><i class="ic" style="background:${DCOL[r.d] || '#888'}"></i><div><b>Afdaling · ${km(r.len)} km</b>${sunTag}<div>${names}</div>${hutsLine(r)}</div></li>`;
 }
 // vertrek uit het hotel, terug aan het dalstation, aankomst in het hotel (seconden)
 function tripTimes(f) {
@@ -377,6 +388,7 @@ function renderPlan(f) {
     ${f.goal && goalLabel(f.goal) ? (plan.crawl ? `<p class="hint">Doel (${esc(goalLabel(f.goal))}) geldt niet voor een huttentocht.</p>` : `<p class="hint">Doel vandaag: <b>${esc(goalLabel(f.goal))}</b>${plan.lunch ? ` · lunch in ${esc(plan.lunch.n)}` : ''}.</p>`) : ''}
     ${plan.crawl && plan.avoid.size ? `<p class="hint">Overgeslagen (1–2 sterren): ${esc(net.huts.filter(h => plan.avoid.has(hutKey(h))).map(h => h.n).join(', ') || '–')}.</p>` : ''}
     ${early ? `<p class="warn">De voormiddag is al om ${fromSec(plan.am.t1)} klaar. Kies <b>Dagritme</b> om de tijd tot de lunch (${f.lunchAt}) te vullen, of vraag meer km.</p>` : ''}
+    ${P.sun && !plan.crawl ? `<p class="hint">☀︎ ${Math.round((P.sunShare(steps) ?? 0) * 100)} % van de pistekilometers ligt op dat uur in de zon (bij helder weer)${f.sun === false ? '. Zet <b>Zon opzoeken</b> aan voor meer zon.' : f.grey ? ', maar er is grijs weer voorspeld: de planner kijkt vandaag niet naar de zon.' : ': de planner zocht de zonnige flanken op.'}</p>` : ''}
     ${f.low ? `<p class="warn">Weer: harde wind of mist boven. De route blijft zoveel mogelijk onder ±${P.highEle} m.</p>` : ''}
     ${plan.adjusted ? `<p class="hint">Route ${plan.adjusted}× aangepast onderweg aan jullie tempo.</p>` : ''}
     ${plan.blackKm > 0.05 ? `<p class="hint">Zwart vandaag: ${km(plan.blackKm * 1000)} km (${Math.round(plan.blackKm / Math.max(all.skiKm, .1) * 100)}%).</p>` : ''}
@@ -900,6 +912,7 @@ async function loadWeather(force = false) {
   renderWeather();
 }
 const wxToday = () => { try { return wx ? daySummary(wx.data, today()) : null; } catch { return null; } };
+const wxGrey = () => !!wxToday()?.overcast;
 const wxLow = () => { const s = wxToday(); return !!(s && store.get('wxplan', true) && (s.windy || s.foggy)); };
 const deg = t => (t > 0 ? '+' : '') + t + '°';
 function renderWeather() {
@@ -918,11 +931,66 @@ function renderWeather() {
       </div>
       ${s.windy ? `<p class="warn">Harde wind boven (rukwinden ${s.top.gust} km/u): hoge liften kunnen dicht zijn.</p>` : ''}
       ${s.foggy ? `<p class="warn">Mist boven: ${s.foggyHours} uur minder dan 1 km zicht.</p>` : ''}
+      ${s.overcast ? `<p class="hint">Grijze dag (gem. ${s.cloud} % bewolking): zon opzoeken heeft weinig zin, de planner kijkt vandaag niet naar de zon.</p>` : `<p class="hint">Gem. ${s.cloud} % bewolking. Welke flanken in de zon liggen: zie hieronder.</p>`}
       ${(s.windy || s.foggy) ? `<label class="chk"><input type="checkbox" id="wxplan" ${store.get('wxplan', true) ? 'checked' : ''}> Planner houdt de route lager (onder ±${P.highEle} m)</label>` : ''}`
     : `<p class="hint">Nog geen voorspelling voor vandaag. Open-Meteo voorspelt 16 dagen vooruit${S.area === 'main' ? ' (voor 23 januari dus vanaf ±7 januari)' : ''}.</p>`}
     <div class="wxdays">${all.slice(0, 16).map(d => { const [i] = wxLabel(d.code); return `<div class="${d.date === today() ? 'on' : ''}${d.windy || d.foggy ? ' bad' : ''}"><small>${esc(dn(d.date))}</small><span aria-hidden="true">${i}</span><b>${deg(d.top.tMax)}</b><small>${d.snow >= 1 ? '❄ ' + Math.round(d.snow) + ' cm' : d.top.gust >= 60 ? '💨 ' + d.top.gust : '&nbsp;'}</small></div>`; }).join('')}</div>
     <p class="hint">Temperatuur = top, middag. Bron: Open-Meteo · bijgewerkt ${new Date(wx.ts).toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' })}${wxErr ? ' (offline)' : ''}.</p>`;
   const cb = $('#wxplan'); if (cb) cb.onchange = () => store.set('wxplan', cb.checked);
+  renderSun();
+}
+
+// ---------- zon en schaduw (Weer-tab) ----------
+let sunK = null, sunMap = null, sunMapArea = null;
+const slotTime = (j, k) => toSec(j.t0) + k * j.step * 60;
+function renderSun() {
+  const el = $('#suncard'); if (!el) return;
+  sunData().then(J => {
+    const masks = cache[S.area]?.sun;
+    if (!J || !masks) { el.innerHTML = '<h2>Zon &amp; schaduw</h2><p class="hint">Niet beschikbaar.</p>'; return; }
+    if (sunK == null) {   // nu, of 11:00 buiten de skiuren
+      const d = new Date(), t = d.getHours() * 3600 + d.getMinutes() * 60;
+      sunK = t >= slotTime(J, 0) && t <= slotTime(J, J.n - 1) ? Math.round((t - slotTime(J, 0)) / (J.step * 60)) : Math.round((11 * 3600 - slotTime(J, 0)) / (J.step * 60));
+    }
+    // per sector: deel van de pistemeters in de zon, ochtend / middag / namiddag
+    const parts = [['ochtend', '9–11 u', 9, 11], ['middag', '11–14 u', 11, 14], ['namiddag', '14–16 u', 14, 16]];
+    const ks = (a, b) => [...Array(J.n).keys()].filter(k => { const t = slotTime(J, k) / 3600; return t >= a && t <= b; });
+    const per = net.sectors.map(() => ({ L: 0, p: parts.map(() => 0) }));
+    const pk = parts.map(([, , a, b]) => ks(a, b));
+    net.segs.forEach((sg, i) => {
+      const e = net.edges[sg[2]]; if (!(e.k === 'p' || e.k === 'r') || e.s == null) return;
+      const q = per[e.s]; q.L += sg[3];
+      pk.forEach((list, pi) => { q.p[pi] += sg[3] * list.filter(k => (masks[i] >> k) & 1).length / list.length; });
+    });
+    const pct = (q, pi) => q.L ? Math.round(q.p[pi] / q.L * 100) : 0;
+    const best = parts.map((_, pi) => per.map((q, si) => [si, pct(q, pi), q.L]).filter(x => x[2] > 3000).sort((a, b) => b[1] - a[1])[0]);
+    const cell = v => `<td style="--s:${v / 100}"><span>${v}%</span></td>`;
+    const tLbl = k => fromSec(slotTime(J, k));
+    const share = k => { let a = 0, b = 0; net.segs.forEach((sg, i) => { const e = net.edges[sg[2]]; if (e.k === 'p' || e.k === 'r') { b += sg[3]; if ((masks[i] >> k) & 1) a += sg[3]; } }); return Math.round(a / Math.max(b, 1) * 100); };
+    const isToday = wx && (() => { try { return daySummary(wx.data, today()); } catch { return null; } })();
+    const cloudTxt = k => {
+      if (!isToday) return '';
+      const c = cloudAt(wx.data, today(), Math.round(slotTime(J, k) / 3600));
+      if (c == null) return '';
+      return ` · voorspeld ${c} % bewolking: ${c < 35 ? '<b>zon</b>' : c < 75 ? '<b>wisselend</b>' : '<b>grijs</b>, dan is alles “schaduw”'}`;
+    };
+    el.innerHTML = `<h2>Zon &amp; schaduw <small class="hint">welke flanken liggen in de zon</small></h2>
+      <div class="sunbar"><b id="suntime">${tLbl(sunK)}</b><input type="range" id="sunk" min="0" max="${J.n - 1}" step="1" value="${sunK}" aria-label="Uur"><button type="button" id="sunnow" class="link">nu</button></div>
+      <p class="hint" id="sunline">${share(sunK)} % van de pistes in de zon${cloudTxt(sunK)}</p>
+      <div class="mini sunmini"><svg id="sunmap" role="img" aria-label="Zon en schaduw op de pistes"></svg></div>
+      <p class="hint legendline"><span class="lgi"><i class="sw sun"></i>zon</span><span class="lgi"><i class="sw shade"></i>schaduw</span> · sleep de schuif om het uur te kiezen</p>
+      <table class="suntab"><thead><tr><th></th>${parts.map(([n, h]) => `<th>${n}<small>${h}</small></th>`).join('')}</tr></thead>
+        <tbody>${per.map((q, si) => q.L > 1500 ? `<tr><th>${esc(net.sectors[si])}</th>${parts.map((_, pi) => cell(pct(q, pi))).join('')}</tr>` : '').join('')}</tbody></table>
+      ${net.sectors.length > 1 && best.every(Boolean) ? `<p class="hint">Zonnigst: ${best.every(x => x[0] === best[0][0]) ? `de hele dag <b>${esc(net.sectors[best[0][0]])}</b>` : parts.map(([n], pi) => `${n} <b>${esc(net.sectors[best[pi][0]])}</b>`).join(' · ')}.</p>` : ''}
+      <p class="hint">Berekend voor eind januari uit de stand van de zon en het reliëf (ook schaduw van bergen ertegenover). Wolken komen uit het weerbericht. Met <b>Zon opzoeken</b> in de planner kiest de route deze zonnige flanken.</p>`;
+    if (!sunMap || sunMapArea !== S.area || !document.body.contains(sunMap.svg) || sunMap.svg !== $('#sunmap')) { sunMap = new SkiMap($('#sunmap'), net, {}); sunMapArea = S.area; }
+    sunMap.setLayer('refs', false);
+    sunMap.showSun(masks, sunK);
+    const r = $('#sunk');
+    const upd = () => { sunK = +r.value; $('#suntime').textContent = tLbl(sunK); $('#sunline').innerHTML = `${share(sunK)} % van de pistes in de zon${cloudTxt(sunK)}`; sunMap.showSun(masks, sunK); };
+    r.oninput = upd;
+    $('#sunnow').onclick = () => { const d = new Date(), t = d.getHours() * 3600 + d.getMinutes() * 60; r.value = Math.max(0, Math.min(J.n - 1, Math.round((t - slotTime(J, 0)) / (J.step * 60)))); upd(); };
+  });
 }
 
 // ---------- statistieken (gps-spoor van deze gsm) ----------
@@ -1265,4 +1333,62 @@ function renderPassEdit(el) {
     if (!d.dataset.sure) { d.dataset.sure = 1; d.textContent = 'Zeker verwijderen?'; return; }
     passes = passes.filter(x => x.id !== passEdit.id); savePasses(); passEdit = null; renderPasses();
   };
+}
+
+// ---------- webcams ----------
+// Stilstaande beelden van snow-space.com (elke ±10 min vernieuwd) + link naar het livebeeld (feratel / Panomax)
+const FERATEL = id => `https://webtv.feratel.com/webtv/?design=v5&cam=${id}&c1=0&c2=0&c8=0&lg=de`;
+const CAMS = [
+  { n: 'Flachau – Flying Cam', s: 'panorama over Flachau', img: 441, live: FERATEL(75600) },
+  { n: 'Flachau – Achterjet bergstation', s: 'sector Flachau', img: 215, live: FERATEL(5216) },
+  { n: 'Wagrain – Flying Mozart 360°', s: 'sector Grießenkareck', img: 1925, live: 'https://snow-space.panomax.com/flying-mozart', pano: true },
+  { n: 'Wagrain – Grafenberg', s: 'sector Grafenberg', img: 223, live: FERATEL(5292) },
+  { n: 'St. Johann – Gernkogel top', s: 'sector St. Johann – Alpendorf', img: 219, live: FERATEL(5285) },
+];
+const CAM_LINKS = [
+  ['Alle webcams Snow Space Salzburg', 'https://www.snow-space.com/de/winter/informationen-skigebiet/live/webcams'],
+  ['Zauchensee – Weltcuparena (feratel)', FERATEL(5272)],
+  ['Zauchensee – Gamskogelhütte (feratel)', FERATEL(5270)],
+  ['Zauchensee – alle webcams (feratel)', 'https://www.feratel.com/en/webcams/austria/salzburg/zauchensee.html'],
+  ['Obertauern – webcams (obertauern.com)', 'https://www.obertauern.com/'],
+];
+const camSrc = c => `https://www.snow-space.com/var/webcams/${c.img}-613x345.jpg?t=${Math.floor(Date.now() / 6e5)}`;   // per 10 min een vers beeld
+function renderCams() {
+  const el = $('#cams'); if (!el) return;
+  el.innerHTML = `<div class="card"><h2>Webcams <small class="hint">Snow Space Salzburg</small></h2>
+      <p class="hint">Tik op een beeld om het groot te zien, <b>Live</b> opent de bewegende camera.</p>
+      <div class="btns"><button type="button" id="camrefresh">Vernieuwen</button></div></div>
+    ${CAMS.map((c, i) => `<div class="card cam"><button type="button" class="camimg" data-cam="${i}" aria-label="${esc(c.n)} groot tonen"><img loading="lazy" alt="${esc(c.n)}" src="${camSrc(c)}" onerror="this.closest('.cam').classList.add('off')"></button>
+      <div class="camrow"><div><b>${esc(c.n)}</b><small>${esc(c.s)}${c.pano ? ' · 360°-panorama' : ''}</small><small class="camerr">Beeld nu niet beschikbaar</small></div><a class="btnlink" href="${c.live}" target="_blank" rel="noopener">Live</a></div></div>`).join('')}
+    <div class="card"><h2>Meer webcams</h2>${CAM_LINKS.map(([n, u]) => `<a class="camlink" href="${u}" target="_blank" rel="noopener">${esc(n)}<span aria-hidden="true">›</span></a>`).join('')}
+      <p class="hint">Bron: snow-space.com, feratel en Panomax. Beelden worden niet bewaard (offline niet beschikbaar).</p></div>`;
+  $('#camrefresh').onclick = () => { el.querySelectorAll('.cam img').forEach((im, i) => { im.closest('.cam').classList.remove('off'); im.src = camSrc(CAMS[i]).replace(/t=\d+/, 't=' + Date.now()); }); toast('Webcams vernieuwd'); };
+  el.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => {
+    const c = CAMS[+b.dataset.cam], v = $('#viewer');
+    v.innerHTML = `<div class="vbox"><h3>${esc(c.n)}</h3><img src="${b.querySelector('img').src.replace('613x345', '1265x460')}" alt="${esc(c.n)}" onerror="this.src='${b.querySelector('img').src}'"><div class="btns"><a class="btnlink" href="${c.live}" target="_blank" rel="noopener">Live</a><button type="button" id="vclose" class="primary">Sluiten</button></div></div>`;
+    v.hidden = false; v.onclick = e => { if (e.target === v || e.target.id === 'vclose') v.hidden = true; };
+  });
+}
+
+// ---------- aftellen naar de skireis ----------
+const TRIP = { start: new Date('2027-01-23T00:00:00+01:00'), days: 8 };
+function initCountdown() {
+  const el = $('#countdown'); if (!el) return;
+  let cdTimer = null;
+  const tick = () => {
+    const now = new Date(), ms = TRIP.start - now;
+    if (ms > 0) {
+      const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, sec = Math.floor(ms / 1e3) % 60;
+      el.hidden = false;
+      el.innerHTML = `<div class="cdtitle">Nog even… <small>Flachau, zaterdag 23 januari 2027</small></div>
+        <div class="cd"><div><b>${d}</b><span>${d === 1 ? 'dag' : 'dagen'}</span></div><div><b>${h}</b><span>uur</span></div><div><b>${String(m).padStart(2, '0')}</b><span>min</span></div><div><b>${String(sec).padStart(2, '0')}</b><span>sec</span></div></div>`;
+      return;
+    }
+    const day = Math.floor(-ms / 864e5) + 1;
+    if (day <= TRIP.days) { el.hidden = false; el.innerHTML = `<div class="cdtitle">${day === 1 ? 'Aankomst in Flachau!' : day === TRIP.days ? 'Laatste dag: geniet ervan!' : 'Skireis'} <small>dag ${day} van ${TRIP.days}</small></div>`; }
+    else { el.hidden = true; clearInterval(cdTimer); }
+  };
+  tick();
+  if (el.hidden) return;
+  cdTimer = setInterval(() => { if (!$('#v-plan').hidden && !document.hidden) tick(); }, 1000);
 }

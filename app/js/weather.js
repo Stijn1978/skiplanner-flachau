@@ -55,9 +55,17 @@ export function daySummary([dal, top], date) {
     snow: Math.round((top.daily.snowfall_sum[di] || 0) * 10) / 10, fresh: Math.round(fresh * 10) / 10,
     sun: Math.round((top.daily.sunshine_duration[di] || 0) / 360) / 10,
     foggyHours,
+    cloud: Math.round(v(top, 'cloud_cover', H).reduce((x, y) => x + y, 0) / Math.max(1, v(top, 'cloud_cover', H).length)),   // gem. bewolking 9–16 u (%)
   };
   s.windy = s.top.gust >= 60;                 // vanaf ±60 km/u rukwinden sluiten hoge (stoel)liften vaak
   s.foggy = foggyHours >= 3;                  // minstens 3 uur minder dan 1 km zicht boven
+  s.overcast = s.cloud >= 80 || s.foggy;      // grijze dag: zon opzoeken heeft geen zin
   return s;
 }
 export function days([dal, top]) { return top.daily.time.map(d => daySummary([dal, top], d)).filter(Boolean); }
+
+// bewolking (%) boven op een uur ('HH') van een dag, of null
+export function cloudAt([, top], date, hour) {
+  const i = top.hourly.time.indexOf(`${date}T${String(hour).padStart(2, '0')}:00`);
+  return i >= 0 && top.hourly.cloud_cover?.[i] != null ? Math.round(top.hourly.cloud_cover[i]) : null;
+}

@@ -179,6 +179,14 @@ export class SkiMap {
   showDone(done) {
     this.layers.base.querySelectorAll('path.piste').forEach(p => p.classList.toggle('done', done.has(+p.dataset.e)));
   }
+  // zon en schaduw: masks = bitmasker per segment, k = tijdslot (null = uit)
+  showSun(masks, k) {
+    this.svg.classList.toggle('sunmode', k != null);
+    this.layers.base.querySelectorAll('path.piste').forEach(p => {
+      const on = k != null && masks ? (masks[+p.dataset.seg] >> k) & 1 : null;
+      p.classList.toggle('sun', on === 1); p.classList.toggle('shade', on === 0);
+    });
+  }
   // route volgen: stukken tot en met index k zijn afgelegd (groen)
   setProgress(k) {
     if (!this.routeLines || k === this.progress) return;
